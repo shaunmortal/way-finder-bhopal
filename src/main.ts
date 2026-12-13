@@ -30,7 +30,7 @@ async function boot() {
   // Real 3D is the default map style unless the visitor picked another one before (flat map on 2 GB phones).
   let mode = lowEnd() ? '2d' : 'real';
   try {
-    mode = localStorage.getItem('raasta-view') || mode;
+    mode = localStorage.getItem('wayfinder-view') || mode;
   } catch {
     /* storage blocked */
   }
@@ -43,6 +43,6 @@ async function boot() {
   });
   // Production builds keep working offline after the first visit (dev skips this to avoid stale caches).
   if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-  Object.assign(window, { raastaAct: act, raastaDebug: { hooks, state } }); // handy from the console while developing
+  Object.assign(window, { wayfinderAct: act, wayfinderDebug: { hooks, state } }); // handy from the console while developing
 }
 boot();

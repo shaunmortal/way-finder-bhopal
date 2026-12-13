@@ -10,8 +10,8 @@ import { $, esc } from './ui/dom';
 import { cldOn, stepPhoto, uploadSpotPhoto } from './cld';
 
 const SITE = SITE_IDS[0]; // ponytail: one site today; add a site picker when a second building ships
-let lang: Lang = localStorage.getItem('raasta-lang') === 'hi' ? 'hi' : 'en';
-let pw = sessionStorage.getItem('raasta-admin') || '';
+let lang: Lang = localStorage.getItem('wayfinder-lang') === 'hi' ? 'hi' : 'en';
+let pw = sessionStorage.getItem('wayfinder-admin') || '';
 let site: Site;
 let edits: Edits = { places: {} };
 let photoEd: Record<string, string> = {}; // place id → Cloudinary public id of the staff photo
@@ -57,7 +57,7 @@ function login(msg = '') {
     pw = $<HTMLInputElement>('#pw').value;
     const r = await post({});
     if (r.status === 200) {
-      sessionStorage.setItem('raasta-admin', pw);
+      sessionStorage.setItem('wayfinder-admin', pw);
       edits = r.data as unknown as Edits;
       return editor();
     }
@@ -145,7 +145,7 @@ async function save() {
   const msg = $('#msg');
   const r = await post({ edits: next });
   if (r.status === 403) {
-    sessionStorage.removeItem('raasta-admin');
+    sessionStorage.removeItem('wayfinder-admin');
     return login(tr('admBadPw'));
   }
   if (r.status !== 200) {
@@ -160,7 +160,7 @@ async function save() {
 
 $('#lang').onclick = () => {
   lang = lang === 'en' ? 'hi' : 'en';
-  localStorage.setItem('raasta-lang', lang);
+  localStorage.setItem('wayfinder-lang', lang);
   chrome();
   if (document.querySelector('#save')) {
     edits = collect(); // keep unsaved changes across the re-render

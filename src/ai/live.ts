@@ -52,5 +52,5 @@ export function endTrip() {
   return post({ siteId: site, action: 'end', trip });
 }
 
-/** Demo helper (server must run with RAASTA_DEMO=1): pretend 10 people are walking this route right now. */
+/** Demo helper (server must run with WAYFINDER_DEMO=1): pretend 10 people are walking this route right now. */
 export const demoCrowd = (site: string, path: string[]) => post({ siteId: site, action: 'demo', path });

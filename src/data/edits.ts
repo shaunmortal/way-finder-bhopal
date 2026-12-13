@@ -8,7 +8,7 @@ export const EDIT_FIELDS = ['en', 'hi', 'enS', 'hiS', 'code', 'kw'] as const;
 /** `photo`: the Cloudinary public id of a photo staff took of this spot (see src/cld.ts). */
 export type PlaceEdit = Partial<Record<(typeof EDIT_FIELDS)[number], string>> & { photo?: string };
 /** Only photos in our own Cloudinary folder are accepted. */
-const PHOTO_ID = /^raasta\/[\w-]+(?:\/[\w-]+)*$/;
+const PHOTO_ID = /^wayfinder\/[\w-]+(?:\/[\w-]+)*$/;
 export interface Edits {
   /** Replaces site.json's notice; null hides it. */
   notice?: { en: string; hi: string } | null;

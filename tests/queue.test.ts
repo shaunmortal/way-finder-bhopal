@@ -14,7 +14,7 @@ const path = route.status === 'ok' ? route.path : [];
 
 afterEach(() => {
   resetQueue();
-  delete process.env.RAASTA_DEMO;
+  delete process.env.WAYFINDER_DEMO;
 });
 
 describe('/api/queue live walker counter', () => {
@@ -42,7 +42,7 @@ describe('/api/queue live walker counter', () => {
   });
   it('the demo helper only works when the server allows it', async () => {
     expect((await post({ siteId: 'hospital', action: 'demo', path })).status).toBe(400);
-    process.env.RAASTA_DEMO = '1';
+    process.env.WAYFINDER_DEMO = '1';
     await post({ siteId: 'hospital', action: 'demo', path });
     expect(counts('hospital').trips).toBe(10);
   });

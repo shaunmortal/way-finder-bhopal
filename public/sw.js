@@ -1,8 +1,8 @@
-// Raasta service worker: after the first visit the app, every building's data and its photos open without internet.
+// Way Finder Bhopal service worker: after the first visit the app, every building's data and its photos open without internet.
 // - App shell and site.json: network first (stay fresh), cached copy when offline.
 // - Hashed JS/CSS, photos, plan images, fonts: cache first (they never change under the same name).
 // - /api/* (Gemma, live crowd counter) is never cached; the app has its own offline fallbacks for those.
-const CACHE = 'raasta-v1';
+const CACHE = 'wayfinder-v1';
 const SITES = ['hospital'];
 
 self.addEventListener('install', (e) => {
@@ -53,7 +53,10 @@ self.addEventListener('fetch', (e) => {
     fresh
       ? fetch(req)
           .then((r) => put(req, r))
-          .catch(async () => (await caches.match(req)) || (await caches.match(u.pathname.startsWith('/app') ? '/app/index.html' : '/index.html')))
+          .catch(
+            async () =>
+              (await caches.match(req)) || (await caches.match(u.pathname.startsWith('/app') ? '/app/index.html' : '/index.html')),
+          )
       : caches.match(req).then((hit) => hit || fetch(req).then((r) => put(req, r))),
   );
 });

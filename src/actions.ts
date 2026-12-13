@@ -635,7 +635,7 @@ function navEnd(arrived: boolean) {
   if (arrived) toast(tr('arrived'));
 }
 
-const FB_ASKED = 'raasta-fb-asked';
+const FB_ASKED = 'wayfinder-fb-asked';
 /** Reads and sets a one-time flag; without storage (private mode) it says "seen" so we never nag. */
 function seen(key: string) {
   try {
@@ -753,7 +753,7 @@ export function act(el: { dataset: DOMStringMap; classList?: DOMTokenList; setAt
     case 'lang':
       state.lang = state.lang === 'hi' ? 'en' : 'hi';
       try {
-        localStorage.setItem('raasta-lang', state.lang);
+        localStorage.setItem('wayfinder-lang', state.lang);
       } catch {
         /* storage blocked */
       }
@@ -813,7 +813,7 @@ export function act(el: { dataset: DOMStringMap; classList?: DOMTokenList; setAt
     case 'vmode': {
       const m = d.m as '2d' | '3d' | 'real';
       try {
-        localStorage.setItem('raasta-view', m);
+        localStorage.setItem('wayfinder-view', m);
       } catch {
         /* storage blocked */
       }

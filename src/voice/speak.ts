@@ -37,7 +37,7 @@ export function voicesFor(lang: 'hi' | 'en'): SpeechSynthesisVoice[] {
   return voices.filter((v) => (v.lang || '').toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a));
 }
 
-const key = (lang: string) => 'raasta-voice-' + lang;
+const key = (lang: string) => 'wayfinder-voice-' + lang;
 function chosen(lang: 'hi' | 'en') {
   const list = voicesFor(lang);
   let name = '';

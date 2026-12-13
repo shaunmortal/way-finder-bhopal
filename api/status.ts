@@ -5,5 +5,5 @@ import { hasKey, json, warm } from './_lib.js';
 export async function GET(): Promise<Response> {
   const ai = await hasKey();
   if (ai) warm();
-  return json({ ai, live: true, demo: process.env.RAASTA_DEMO === '1' });
+  return json({ ai, live: true, demo: process.env.WAYFINDER_DEMO === '1' });
 }

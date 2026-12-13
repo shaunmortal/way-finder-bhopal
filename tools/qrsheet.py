@@ -4,7 +4,7 @@ Usage:
   python3 tools/qrsheet.py <site-id> <base-url> out.html [spot-id ...]
 
   site-id   folder under public/sites/ (gsp, cb, hospital)
-  base-url  where the app is hosted, e.g. https://raasta.example.in/  (each QR opens <base-url>?at=<spot-id>;
+  base-url  where the app is hosted, e.g. https://wayfinder.example.in/  (each QR opens <base-url>?at=<spot-id>;
             the app also accepts #<spot-id>, but some scanner apps drop the part after #)
   spot-id   optional; default = every gate, lift and stairs spot plus the site's popular places
 

@@ -76,7 +76,7 @@ export const state: AppState = {
   navNote: null,
 };
 try {
-  const l = localStorage.getItem('raasta-lang');
+  const l = localStorage.getItem('wayfinder-lang');
   if (l === 'hi' || l === 'en') state.lang = l;
 } catch {
   /* storage blocked: stay on English */
@@ -98,8 +98,8 @@ export const okRoute = () => (state.route && state.route.status === 'ok' ? state
 /** A fixed random number per phone, used to split visitors between near-equal routes without any network. */
 let seed = 0.5;
 try {
-  seed = Number(localStorage.getItem('raasta-seed') ?? NaN);
-  if (!(seed >= 0 && seed < 1)) localStorage.setItem('raasta-seed', String((seed = Math.random())));
+  seed = Number(localStorage.getItem('wayfinder-seed') ?? NaN);
+  if (!(seed >= 0 && seed < 1)) localStorage.setItem('wayfinder-seed', String((seed = Math.random())));
 } catch {
   seed = Math.random();
 }

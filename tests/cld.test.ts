@@ -14,8 +14,8 @@ const withCloud = async () => {
 describe('Cloudinary step photos', () => {
   it('maps site photos and staff photos to public ids', async () => {
     const { photoId } = await withCloud();
-    expect(photoId('/sites/cb/photos/cb-plaza.jpg')).toBe('raasta/cb/cb-plaza');
-    expect(photoId('cld:raasta/hospital/staff-g-07-abc')).toBe('raasta/hospital/staff-g-07-abc');
+    expect(photoId('/sites/cb/photos/cb-plaza.jpg')).toBe('wayfinder/cb/cb-plaza');
+    expect(photoId('cld:wayfinder/hospital/staff-g-07-abc')).toBe('wayfinder/hospital/staff-g-07-abc');
     expect(photoId('https://example.com/x.jpg')).toBeNull();
   });
 
@@ -25,7 +25,7 @@ describe('Cloudinary step photos', () => {
     expect(u).toMatch(/^https:\/\/res\.cloudinary\.com\/testcloud\/image\/upload\/e_blur_faces:800\/e_improve\//);
     expect(u).toContain('l_text:Arial_120_bold:%E2%86%90');
     expect(u).toContain('%252C%20Turn%20left'); // a comma in text would otherwise end the parameter
-    expect(u.endsWith('/f_auto,q_auto/raasta/cb/cb-plaza')).toBe(true);
+    expect(u.endsWith('/f_auto,q_auto/wayfinder/cb/cb-plaza')).toBe(true);
   });
 
   it('falls back to the local photo when Cloudinary is not configured', async () => {
@@ -39,17 +39,17 @@ describe('staff photos in admin edits', () => {
   const site = { places: [{ id: 'G-07' }, { id: 'G-09' }], notice: undefined, photos: { X: 'photos/x.jpg' } } as never;
 
   it('keeps only photos from our own Cloudinary folder', () => {
-    const e = cleanEdits(site, { places: { 'G-07': { photo: 'raasta/hospital/staff-g-07-x' }, 'G-09': { photo: '../evil' } } });
-    expect(e.places['G-07']).toEqual({ photo: 'raasta/hospital/staff-g-07-x' });
+    const e = cleanEdits(site, { places: { 'G-07': { photo: 'wayfinder/hospital/staff-g-07-x' }, 'G-09': { photo: '../evil' } } });
+    expect(e.places['G-07']).toEqual({ photo: 'wayfinder/hospital/staff-g-07-x' });
     expect(e.places['G-09']).toBeUndefined();
   });
 
   it('turns staff photos into cld: entries and keeps place fields clean', () => {
-    const out = applyEdits(site, { places: { 'G-07': { en: 'Medicine OPD', photo: 'raasta/hospital/staff-g-07-x' } } }) as never as {
+    const out = applyEdits(site, { places: { 'G-07': { en: 'Medicine OPD', photo: 'wayfinder/hospital/staff-g-07-x' } } }) as never as {
       places: Record<string, unknown>[];
       photos: Record<string, string>;
     };
-    expect(out.photos).toEqual({ X: 'photos/x.jpg', 'G-07': 'cld:raasta/hospital/staff-g-07-x' });
+    expect(out.photos).toEqual({ X: 'photos/x.jpg', 'G-07': 'cld:wayfinder/hospital/staff-g-07-x' });
     expect(out.places[0]).toEqual({ id: 'G-07', en: 'Medicine OPD' });
   });
 });

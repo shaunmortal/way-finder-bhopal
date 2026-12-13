@@ -29,7 +29,7 @@
         };
         window.addEventListener('error', hint);
         setTimeout(function () {
-          if (!window.__raasta) hint(); // only when the app's JavaScript never ran (compat.ts sets it)
+          if (!window.__wayfinder) hint(); // only when the app's JavaScript never ran (compat.ts sets it)
         }, 30000);
       })();
     </script>

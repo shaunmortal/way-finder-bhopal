@@ -1,12 +1,12 @@
 // GET  /api/queue?siteId=hospital                 → {counts: {pointId: n}, trips, demo}
 // POST /api/queue {siteId, action:'start', trip, path, secs} | {siteId, action:'end', trip}
-//      {siteId, action:'demo', path}  (only when RAASTA_DEMO=1: adds 10 pretend walkers for 5 minutes)
+//      {siteId, action:'demo', path}  (only when WAYFINDER_DEMO=1: adds 10 pretend walkers for 5 minutes)
 // No personal data: a random trip id and the corridor points of the route, nothing else.
 import { fail, graphs, json, rateLimited, readJson } from './_lib.js';
 import { counts, endTrip, startTrip } from './_queue.js';
 
 const TRIP = /^[a-z0-9-]{8,64}$/i;
-const demoOn = () => process.env.RAASTA_DEMO === '1';
+const demoOn = () => process.env.WAYFINDER_DEMO === '1';
 
 export function GET(req: Request): Response {
   const site = new URL(req.url).searchParams.get('siteId') || '';

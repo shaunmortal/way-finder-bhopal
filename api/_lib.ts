@@ -16,7 +16,7 @@ const RAW: Record<string, Site> = { hospital: hospital as unknown as Site };
 // Staff edits from the admin panel, laid over site.json.
 // ponytail: a JSON file next to the app (fine for a laptop or a hospital's own server); on Vercel the disk is
 // read-only, so edits live in memory until the instance restarts. Move to Vercel Blob / Redis for a real cloud deploy.
-const EDITS_FILE = () => process.env.RAASTA_EDITS_FILE || '.data/edits.json';
+const EDITS_FILE = () => process.env.WAYFINDER_EDITS_FILE || '.data/edits.json';
 export const edits: Record<string, Edits> = (() => {
   try {
     return JSON.parse(readFileSync(EDITS_FILE(), 'utf8'));
@@ -237,7 +237,7 @@ export function failFrom(err: unknown) {
   if (err instanceof Error && err.name === 'TimeoutError') return fail('timeout');
   // Ollama not running: same as "no AI" so the page falls back to the offline search.
   if (err instanceof TypeError && err.message === 'fetch failed') return fail('no_key');
-  console.error('[raasta api]', err instanceof Error ? err.message : err);
+  console.error('[wayfinder api]', err instanceof Error ? err.message : err);
   return fail('upstream');
 }
 

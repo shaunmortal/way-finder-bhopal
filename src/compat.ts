@@ -41,7 +41,7 @@ export function installPolyfills(g: AnyGlobal = typeof window !== 'undefined' ? 
       );
 }
 installPolyfills();
-if (typeof window !== 'undefined') (window as { __raasta?: number }).__raasta = 1; // tells index.html the app's JS is running
+if (typeof window !== 'undefined') (window as { __wayfinder?: number }).__wayfinder = 1; // tells index.html the app's JS is running
 
 /** fetch() signal that aborts after `ms`; undefined on browsers without AbortController (fetch then just waits). */
 export function timeoutSignal(ms: number): AbortSignal | undefined {

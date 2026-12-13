@@ -6,7 +6,7 @@ import type { Theme } from './building';
 import { createStage, destPinY, type Anchor, type Stage } from './scene';
 import { describe, startStory, storyFacts } from './story';
 
-const THEME_KEY = 'raasta-landing-theme';
+const THEME_KEY = 'wayfinder-landing-theme';
 const COUNT_MS = 1200;
 const PIN_GAP = 14;
 

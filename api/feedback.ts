@@ -31,7 +31,7 @@ export async function POST(req: Request): Promise<Response> {
   };
   items.push(fb);
   if (items.length > 1000) items.shift();
-  console.log('[raasta feedback]', JSON.stringify(fb));
+  console.log('[wayfinder feedback]', JSON.stringify(fb));
   return json({ ok: true });
 }
 

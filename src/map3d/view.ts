@@ -36,7 +36,7 @@ function wire() {
   if (wired) return;
   wired = true;
   hooks.is3D = () => V3.on;
-  Object.assign((window as unknown as { raastaDebug?: object }).raastaDebug ?? {}, { v3: V3 }); // console helper
+  Object.assign((window as unknown as { wayfinderDebug?: object }).wayfinderDebug ?? {}, { v3: V3 }); // console helper
   hooks.fit3D = fit3D;
   hooks.dolly3D = dolly3D;
   hooks.isReal = () => V3.on && V3.real;

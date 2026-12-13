@@ -1,14 +1,14 @@
-// Upload every site photo (public/sites/<site>/photos/*.jpg) to Cloudinary once, as raasta/<site>/<name>,
+// Upload every site photo (public/sites/<site>/photos/*.jpg) to Cloudinary once, as wayfinder/<site>/<name>,
 // so the app can blur faces and paint arrows on them (src/cld.ts). Re-running skips photos already there.
-// Usage: VITE_CLOUDINARY_CLOUD=<cloud> VITE_CLOUDINARY_PRESET=raasta node tools/cld-upload.mjs
+// Usage: VITE_CLOUDINARY_CLOUD=<cloud> VITE_CLOUDINARY_PRESET=wayfinder node tools/cld-upload.mjs
 import { openAsBlob } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const cloud = process.env.VITE_CLOUDINARY_CLOUD;
-const preset = process.env.VITE_CLOUDINARY_PRESET || 'raasta';
+const preset = process.env.VITE_CLOUDINARY_PRESET || 'wayfinder';
 if (!cloud) {
-  console.error('Set VITE_CLOUDINARY_CLOUD (and an UNSIGNED preset in VITE_CLOUDINARY_PRESET, default "raasta").');
+  console.error('Set VITE_CLOUDINARY_CLOUD (and an UNSIGNED preset in VITE_CLOUDINARY_PRESET, default "wayfinder").');
   process.exit(1);
 }
 
@@ -25,8 +25,8 @@ for (const site of await readdir(root)) {
         const fd = new FormData();
         fd.append('file', await openAsBlob(path.join(dir, f)), f);
         fd.append('upload_preset', preset);
-        fd.append('public_id', `raasta/${site}/${f.replace(/\.\w+$/, '')}`);
-        fd.append('tags', `raasta,raasta-${site}`);
+        fd.append('public_id', `wayfinder/${site}/${f.replace(/\.\w+$/, '')}`);
+        fd.append('tags', `wayfinder,wayfinder-${site}`);
         const r = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, { method: 'POST', body: fd });
         const b = await r.json().catch(() => ({}));
         if (r.ok) ok++;

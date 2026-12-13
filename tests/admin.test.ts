@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.RAASTA_EDITS_FILE = join(mkdtempSync(join(tmpdir(), 'raasta-')), 'edits.json');
+process.env.WAYFINDER_EDITS_FILE = join(mkdtempSync(join(tmpdir(), 'wayfinder-')), 'edits.json');
 const { GET, POST } = await import('../api/admin');
 const { askPrefix, graphs } = await import('../api/_lib');
 
