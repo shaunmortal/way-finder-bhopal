@@ -5,7 +5,7 @@ import { $, isPhone } from '../ui/dom';
 import { P, WALL } from './projection';
 import { onResize } from '../compat';
 
-/** Wired up by main.ts (and the 3D view in milestone 3) so this module stays free of import cycles. */
+/** Wired up by main.ts and the 3D view, so this module stays free of import cycles. */
 export const hooks = {
   is3D: () => false,
   isReal: () => false,
