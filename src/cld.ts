@@ -12,7 +12,7 @@ const BASE = `https://res.cloudinary.com/${CLOUD}/image/upload`;
 export const txt = (s: string) => encodeURIComponent(s).replace(/%2C/g, '%252C').replace(/%2F/g, '%252F');
 
 /**
- * "/sites/cb/photos/cb-plaza.jpg" → "wayfinder/cb/cb-plaza" (the id tools/cld-upload.mjs gives it);
+ * "/sites/hospital/photos/gf-reg.jpg" → "wayfinder/hospital/gf-reg" (the id tools/cld-upload.mjs gives it);
  * "cld:wayfinder/hospital/staff-g-07-…" (a photo staff took in the admin panel) → its id.
  */
 export function photoId(src: string): string | null {

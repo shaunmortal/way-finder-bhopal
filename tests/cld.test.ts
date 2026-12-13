@@ -14,24 +14,24 @@ const withCloud = async () => {
 describe('Cloudinary step photos', () => {
   it('maps site photos and staff photos to public ids', async () => {
     const { photoId } = await withCloud();
-    expect(photoId('/sites/cb/photos/cb-plaza.jpg')).toBe('wayfinder/cb/cb-plaza');
+    expect(photoId('/sites/hospital/photos/gf-reg.jpg')).toBe('wayfinder/hospital/gf-reg');
     expect(photoId('cld:wayfinder/hospital/staff-g-07-abc')).toBe('wayfinder/hospital/staff-g-07-abc');
     expect(photoId('https://example.com/x.jpg')).toBeNull();
   });
 
   it('blurs faces, paints the arrow and a bilingual line, and escapes text', async () => {
     const { stepPhoto } = await withCloud();
-    const u = stepPhoto('/sites/cb/photos/cb-plaza.jpg', { arrow: '←', label: 'बाएँ मुड़ें, Turn left' });
+    const u = stepPhoto('/sites/hospital/photos/gf-reg.jpg', { arrow: '←', label: 'बाएँ मुड़ें, Turn left' });
     expect(u).toMatch(/^https:\/\/res\.cloudinary\.com\/testcloud\/image\/upload\/e_blur_faces:800\/e_improve\//);
     expect(u).toContain('l_text:Arial_120_bold:%E2%86%90');
     expect(u).toContain('%252C%20Turn%20left'); // a comma in text would otherwise end the parameter
-    expect(u.endsWith('/f_auto,q_auto/wayfinder/cb/cb-plaza')).toBe(true);
+    expect(u.endsWith('/f_auto,q_auto/wayfinder/hospital/gf-reg')).toBe(true);
   });
 
   it('falls back to the local photo when Cloudinary is not configured', async () => {
     vi.stubEnv('VITE_CLOUDINARY_CLOUD', '');
     const { stepPhoto } = await import('../src/cld');
-    expect(stepPhoto('/sites/cb/photos/cb-plaza.jpg', { arrow: '→' })).toBe('/sites/cb/photos/cb-plaza.jpg');
+    expect(stepPhoto('/sites/hospital/photos/gf-reg.jpg', { arrow: '→' })).toBe('/sites/hospital/photos/gf-reg.jpg');
   });
 });
 
