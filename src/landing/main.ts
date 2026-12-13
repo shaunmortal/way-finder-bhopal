@@ -74,7 +74,7 @@ function fillFacts(g: Graph) {
   const f = storyFacts(g);
   const set = (key: string, text: string) => document.querySelectorAll(`[data-fact="${key}"]`).forEach((n) => (n.textContent = text));
   set('main', describe(f.main));
-  set('detour', f.detour ? describe(f.detour) : 'no other way — Raasta says so honestly');
+  set('detour', f.detour ? describe(f.detour) : 'no other way — Way Finder Bhopal says so honestly');
   set('ms', f.rerouteMs < 1 ? `${f.rerouteMs.toFixed(2)} ms` : `${Math.round(f.rerouteMs)} ms`);
   set('lift', f.liftName);
   return f;

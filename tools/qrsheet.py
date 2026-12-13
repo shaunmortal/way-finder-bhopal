@@ -65,7 +65,7 @@ def main(site_id, base, dst, ids):
     for s in d['spots']:
         url = f"{d['base']}?at={s['id']}"
         cards.append(f"""<div class="card">
-  <div class="top"><span class="brand">Raasta</span><span class="site">{e(d['site']['en'])}</span></div>
+  <div class="top"><span class="brand">Way Finder Bhopal</span><span class="site">{e(d['site']['en'])}</span></div>
   <div class="floor"><b>{e(s['floor'])}</b><span>{e(s['floorEn'])} · {e(s['floorHi'])}</span></div>
   <div class="qr">{qr_svg(url)}</div>
   <div class="name">{e(s['en'])}</div>

@@ -5,7 +5,7 @@ import { icon } from './icons';
 import { L, isHi, tr } from './bound';
 
 export const brandHTML = () =>
-  `<span class="logo">${icon('navi', 22)}</span><span class="brand-t"><b>Raasta</b><span>${esc(L(G().site.name))}</span></span>`;
+  `<span class="logo">${icon('navi', 22)}</span><span class="brand-t"><b>Way Finder Bhopal</b><span>${esc(L(G().site.name))}</span></span>`;
 
 export function siteSwitch() {
   if (graphs.length < 2) return '';
