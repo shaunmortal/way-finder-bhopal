@@ -5,7 +5,7 @@ import { parseSite } from '../src/data/loadSites';
 import { validateSite } from '../src/data/validate';
 import { SITES_DIR } from './helpers';
 
-describe.each(['hospital'])('%s data', (id) => {
+describe.each(['hospital', 'gsp', 'cb'])('%s data', (id) => {
   const raw = JSON.parse(readFileSync(join(SITES_DIR, id, 'site.json'), 'utf8'));
   const site = parseSite(raw);
   it('validates', () => expect(validateSite(site)).toEqual([]));
@@ -37,7 +37,7 @@ describe('validation catches broken data', () => {
 
 describe('QR deep links', () => {
   it('spot ids and site ids are unique across all sites, so #<id> opens the right building', () => {
-    const ids = ['hospital'].flatMap((id) => {
+    const ids = ['hospital', 'gsp', 'cb'].flatMap((id) => {
       const s = parseSite(JSON.parse(readFileSync(join(SITES_DIR, id, 'site.json'), 'utf8')));
       return [s.id, ...s.places.map((p) => p.id), ...s.cores.map((c) => c.id)];
     });

@@ -26,7 +26,7 @@ export function parseSite(raw: unknown): Site {
   return site;
 }
 
-export const SITE_IDS = ['hospital'];
+export const SITE_IDS = ['hospital', 'gsp', 'cb'];
 
 /** Staff edits from the admin panel; none when offline or the server is slow (the app never waits long for them). */
 async function fetchEdits(id: string): Promise<unknown> {

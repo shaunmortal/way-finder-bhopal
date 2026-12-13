@@ -9,9 +9,15 @@ import { applyEdits, cleanEdits, type Edits } from '../src/data/edits.js';
 import { buildGraph } from '../src/engine/graph.js';
 import type { Graph, Site } from '../src/data/types';
 import hospital from '../public/sites/hospital/site.json' with { type: 'json' };
+import gsp from '../public/sites/gsp/site.json' with { type: 'json' };
+import cb from '../public/sites/cb/site.json' with { type: 'json' };
 
 // Static imports so the serverless bundle carries the site data with it.
-const RAW: Record<string, Site> = { hospital: hospital as unknown as Site };
+const RAW: Record<string, Site> = {
+  hospital: hospital as unknown as Site,
+  gsp: gsp as unknown as Site,
+  cb: cb as unknown as Site,
+};
 
 // Staff edits from the admin panel, laid over site.json.
 // ponytail: a JSON file next to the app (fine for a laptop or a hospital's own server); on Vercel the disk is
