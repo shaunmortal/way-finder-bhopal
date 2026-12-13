@@ -5,9 +5,25 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
  * Serves the api/ functions (Web-standard `GET`/`POST` exports, same as on Vercel) from the Vite
  * dev and preview servers, so `npm run dev` runs app + API together with no separate Express server.
  */
+type AsyncHandler = (req: IncomingMessage, res: ServerResponse, next: Connect.NextFunction) => Promise<unknown>;
+
+/** A visitor hanging up mid-request rejects `for await (req)` with ECONNRESET; unhandled, that kills the whole dev
+ *  server. End that one request instead. */
+const safe =
+  (fn: AsyncHandler): Connect.NextHandleFunction =>
+  (req, res, next) => {
+    fn(req, res, next).catch((err: NodeJS.ErrnoException) => {
+      if (err?.code !== 'ECONNRESET') console.error('[dev api]', err);
+      if (!res.headersSent && !res.destroyed) {
+        res.statusCode = 500;
+        res.end();
+      }
+    });
+  };
+
 function apiRoutes(): Plugin {
   const mount = (server: ViteDevServer | PreviewServer, load: (path: string) => Promise<Record<string, unknown>>) => {
-    const handler: Connect.NextHandleFunction = async (req: IncomingMessage, res: ServerResponse, next) => {
+    const handler: AsyncHandler = async (req, res, next) => {
       const name = /^\/api\/([a-z]+)(?:\?|$)/.exec(req.url || '')?.[1];
       if (!name || name.startsWith('_')) return next();
       let mod: Record<string, unknown>;
@@ -38,20 +54,23 @@ function apiRoutes(): Plugin {
       out.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(Buffer.from(await out.arrayBuffer()));
     };
-    server.middlewares.use(handler);
+    server.middlewares.use(safe(handler));
   };
   return {
-    name: 'raasta-api',
+    name: 'wayfinder-api',
     configureServer(server) {
       // Step-counter calibration (see logMotion in src/actions.ts): dev server only, never deployed.
-      server.middlewares.use('/__motionlog', async (req, res) => {
-        const chunks: Buffer[] = [];
-        for await (const c of req) chunks.push(c as Buffer);
-        const { mkdirSync, writeFileSync } = await import('node:fs');
-        mkdirSync('.data', { recursive: true });
-        writeFileSync(`.data/motion-${Date.now()}.json`, Buffer.concat(chunks).subarray(0, 5_000_000));
-        res.end('ok');
-      });
+      server.middlewares.use(
+        '/__motionlog',
+        safe(async (req, res) => {
+          const chunks: Buffer[] = [];
+          for await (const c of req) chunks.push(c as Buffer);
+          const { mkdirSync, writeFileSync } = await import('node:fs');
+          mkdirSync('.data', { recursive: true });
+          writeFileSync(`.data/motion-${Date.now()}.json`, Buffer.concat(chunks).subarray(0, 5_000_000));
+          res.end('ok');
+        }),
+      );
       mount(server, (p) => server.ssrLoadModule(p));
     },
     async configurePreviewServer(server) {
