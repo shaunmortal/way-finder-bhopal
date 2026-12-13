@@ -1,15 +1,18 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Way Finder Bhopal — indoor navigation for hospitals, in your own language" width="100%">
+<a href="https://way-finder-bhopal.vercel.app"><img src="docs/banner.jpg" alt="Way Finder Bhopal — indoor navigation for hospitals, in your own language" width="100%"></a>
 
 <br>
 
+[![Open the app](https://img.shields.io/badge/▶%20%20Open%20the%20app-way--finder--bhopal.vercel.app/app-2563eb?style=for-the-badge)](https://way-finder-bhopal.vercel.app/app/)
+[![Landing page](https://img.shields.io/badge/🌐%20%20Landing%20page-way--finder--bhopal.vercel.app-0f172a?style=for-the-badge)](https://way-finder-bhopal.vercel.app)
 [![Gemma 4](https://img.shields.io/badge/🤖%20%20How%20Gemma%204%20is%20used-read%20below-7c3aed?style=for-the-badge)](#gemma-4-inside)
 
 [![Tests](https://img.shields.io/badge/tests-111-22c55e?logo=vitest&logoColor=white)](tests)
 [![Offline](https://img.shields.io/badge/routing-100%25%20offline-0f172a)](src/engine)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Three.js](https://img.shields.io/badge/3D-Three.js-000?logo=threedotjs&logoColor=white)](src/map3d)
+[![Vercel](https://img.shields.io/badge/deployed-Vercel-000?logo=vercel&logoColor=white)](https://way-finder-bhopal.vercel.app)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <br>
