@@ -43,6 +43,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px; /* nav links land below the fixed header */
 }
 body {
   margin: 0;
@@ -115,7 +116,7 @@ main,
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 4;
+  z-index: 2; /* part of the 3D scene: under the page content (main is 3) */
   padding: 6px 12px;
   border-radius: 10px;
   font:
@@ -191,7 +192,9 @@ main,
   align-items: center;
   gap: 18px;
   padding: 14px var(--gutter);
-  background: linear-gradient(rgba(var(--bg-rgb), 0.92), rgba(var(--bg-rgb), 0));
+  background: rgba(var(--bg-rgb), 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
 }
 .brand {
   display: flex;
