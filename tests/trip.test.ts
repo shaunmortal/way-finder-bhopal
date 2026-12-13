@@ -34,12 +34,3 @@ describe('filler words do not confuse the offline search', () => {
 it('the same words pick the place on your own floor', () => {
   expect(parseTrip(g, 'main OT ke bahar hoon', '3F')).toEqual({ start: '301' });
 });
-
-describe.each(['gsp', 'cb'])('%s: the "say it all at once" example fits this building and works offline', (id) => {
-  const site = loadGraph(id);
-  it.each(['en', 'hi'] as const)('%s', (lang) => {
-    const ex = site.site.sayAll?.[lang] ?? '';
-    const r = parseTrip(site, ex, site.nodes[site.site.defaults.start].floor);
-    expect(r).toEqual({ start: site.site.defaults.start, dest: site.site.defaults.dest });
-  });
-});

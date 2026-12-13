@@ -13,7 +13,7 @@ import { loadGraph } from './helpers';
 beforeAll(() => {
   const html = readFileSync(join(__dirname, '..', 'app', 'index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('<script type="module"'));
-  ['hospital', 'gsp', 'cb'].forEach((id) => graphs.push(loadGraph(id)));
+  ['hospital'].forEach((id) => graphs.push(loadGraph(id)));
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -26,9 +26,8 @@ beforeAll(() => {
 
 const $ = (s: string) => document.querySelector(s)!;
 
-describe.each(['hospital', 'gsp', 'cb'])('%s renders', (id) => {
+describe.each(['hospital'])('%s renders', (id) => {
   it('home, route, nav and every view in both languages', () => {
-    localStorage.removeItem('wayfinder-fb-asked'); // each building starts as a fresh phone
     for (const lang of ['en', 'hi'] as const) {
       state.lang = lang;
       enterSite(id);

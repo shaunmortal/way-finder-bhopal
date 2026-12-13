@@ -105,8 +105,6 @@ export interface Site {
   popular: string[];
   cats: string[];
   askPh: { en: string; hi: string };
-  /** Example for the "say it all at once" mic hint, in this building's own place names (default: rooms 301 → 202). */
-  sayAll?: Bi;
   notice?: unknown;
   help: unknown;
   about: unknown;

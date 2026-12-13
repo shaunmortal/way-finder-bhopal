@@ -1045,10 +1045,6 @@
   "learn",
   "service"
  ],
- "sayAll": {
-  "en": "I am at the front stairs, I need to go to the auditorium",
-  "hi": "मैं सामने की सीढ़ियों पर हूँ, मुझे सभागार जाना है"
- },
  "askPh": {
   "en": "Try: auditorium, stage, washroom kahan hai",
   "hi": "जैसे: सभागार, स्टेज, शौचालय कहाँ है"

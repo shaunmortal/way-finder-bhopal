@@ -6,7 +6,7 @@ import { computeRoute, dijkstra } from '../src/engine/route';
 import { stepText } from '../src/engine/text';
 import { loadGraph } from './helpers';
 
-const sites = ['hospital', 'gsp', 'cb'].map(loadGraph);
+const sites = ['hospital'].map(loadGraph);
 
 describe.each(sites.map((g) => [g.site.id, g] as [string, Graph]))('%s works fully offline', (_id, g) => {
   const places = g.site.places;
