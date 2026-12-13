@@ -3,7 +3,7 @@ import { loadSites } from '../data/loadSites';
 import { buildGraph } from '../engine/graph';
 import type { Graph } from '../data/types';
 import type { Theme } from './building';
-import { createStage, type Anchor, type Stage } from './scene';
+import { createStage, destPinY, type Anchor, type Stage } from './scene';
 import { describe, startStory, storyFacts } from './story';
 
 const THEME_KEY = 'raasta-landing-theme';
@@ -83,15 +83,15 @@ function fillFacts(g: Graph) {
 function trackPins(stage: Stage, destName: () => string) {
   const start = $('#pinStart');
   const dest = $('#pinDest');
-  const place = (pin: HTMLElement, a: Anchor) => {
+  const place = (pin: HTMLElement, a: Anchor, y = a.y) => {
     pin.hidden = !a.visible;
-    pin.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, calc(-100% - ${PIN_GAP}px))`;
+    pin.style.transform = `translate(${a.x}px, ${y}px) translate(-50%, calc(-100% - ${PIN_GAP}px))`;
   };
   const loop = () => {
     const a = stage.anchors();
-    place(start, a.start);
-    place(dest, a.dest);
     dest.textContent = destName();
+    place(start, a.start);
+    place(dest, a.dest, destPinY(a.start, a.dest, (start.offsetWidth + dest.offsetWidth) / 2, start.offsetHeight));
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

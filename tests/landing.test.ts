@@ -3,6 +3,7 @@ import { buildGraph } from '../src/engine/graph';
 import { parseSite } from '../src/data/loadSites';
 import { DEMOS, answer } from '../src/landing/scenarios';
 import { storyFacts } from '../src/landing/story';
+import { destPinY } from '../src/landing/scene';
 import hospital from '../public/sites/hospital/site.json';
 
 const g = buildGraph(parseSite(hospital));
@@ -39,5 +40,17 @@ describe('landing story', () => {
     expect(used.length).toBeGreaterThan(0);
     expect(f.detour).not.toBeNull();
     expect(liftGroups(f.detour!.path)).not.toContain(used[0]);
+  });
+});
+
+describe('landing pins', () => {
+  const start = { x: 100, y: 200, visible: true };
+  it('lifts the destination pin above "you are here" when the two would overlap', () => {
+    expect(destPinY(start, { x: 120, y: 205, visible: true }, 80, 30)).toBe(164); // 200 - 30 - 6
+  });
+  it('leaves the destination pin alone when the pins are apart or the start pin is hidden', () => {
+    expect(destPinY(start, { x: 400, y: 205, visible: true }, 80, 30)).toBe(205);
+    expect(destPinY(start, { x: 120, y: 320, visible: true }, 80, 30)).toBe(320);
+    expect(destPinY({ ...start, visible: false }, { x: 120, y: 205, visible: true }, 80, 30)).toBe(205);
   });
 });

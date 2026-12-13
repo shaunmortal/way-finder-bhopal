@@ -37,6 +37,13 @@ export interface Anchor {
   y: number;
   visible: boolean;
 }
+
+/** Screen y for the destination pin. On short routes the two ends are a few pixels apart and the pins would sit on
+ *  top of each other, so the destination pin stacks just above "you are here". `halfWidths`: both pins' half widths. */
+export function destPinY(start: Anchor, dest: Anchor, halfWidths: number, pinH: number, gap = 6): number {
+  const clash = start.visible && Math.abs(dest.x - start.x) < halfWidths && Math.abs(dest.y - start.y) < pinH + gap;
+  return clash ? start.y - pinH - gap : dest.y;
+}
 export interface Stage {
   building: Building;
   route: RouteFx;
