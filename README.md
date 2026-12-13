@@ -7,6 +7,7 @@
 [![Open the app](https://img.shields.io/badge/▶%20%20Open%20the%20app-way--finder--bhopal.vercel.app/app-2563eb?style=for-the-badge)](https://way-finder-bhopal.vercel.app/app/)
 [![Landing page](https://img.shields.io/badge/🌐%20%20Landing%20page-way--finder--bhopal.vercel.app-0f172a?style=for-the-badge)](https://way-finder-bhopal.vercel.app)
 [![Gemma 4](https://img.shields.io/badge/🤖%20%20How%20Gemma%204%20is%20used-read%20below-7c3aed?style=for-the-badge)](#gemma-4-inside)
+[![Gemini API](https://img.shields.io/badge/✨%20%20Best%20use%20of%20the%20Gemini%20API-read%20below-4285f4?style=for-the-badge)](#best-use-of-the-google-gemini-api)
 
 [![Tests](https://img.shields.io/badge/tests-111-22c55e?logo=vitest&logoColor=white)](tests)
 [![Offline](https://img.shields.io/badge/routing-100%25%20offline-0f172a)](src/engine)
@@ -142,6 +143,31 @@ Same request both ways: one user message, an optional image, a JSON schema for t
 ### When there is no model
 
 `GET /api/status` tells the page whether a key is configured. Without one, the **AI** badge and the two photo buttons hide and nothing else changes: text search runs through the local phrase matcher, which handles Hindi, Hinglish and English spellings — it just does not understand intent the way the model does. Every call is rate-limited per IP and times out rather than hang.
+
+<br>
+
+## Best use of the Google Gemini API
+
+The live site runs **Gemma 4 (`gemma-4-26b-a4b-it`) through the Gemini API**: one `generateContent` endpoint, one key, and three jobs that a rule-based matcher can't do. Everything else (maps, routing, search) runs in the browser, so the API is used only where it adds something.
+
+| Job | App endpoint | What is sent to the Gemini API | Real answer from the live site |
+|---|---|---|---|
+| Understand what a visitor says | `POST /api/ask` | Text: the building's place list, its `aiRules`, where the visitor stands, their words | *"doctor ne blood test karwane bola hai"* → `G-09` Sample Collection, with replies in English and Hindi |
+| Read an OPD slip | `POST /api/slip` | The same prompt style plus the photo as `inlineData` | The demo X-Ray slip → `G-08`, `text_read: "X-Ray, Room G-08"`; the patient's name, age and OPD number were left out |
+| Read a sign on the wall | `POST /api/locate` | A photo of a room sign or corridor board | The node id where the visitor stands, with a confidence level |
+
+**How the API is used**
+
+- **One request shape for text and photos.** `contents[0].parts` holds the prompt and, for photos, an `inlineData` image part. One server function (`geminiChat` in [`api/_lib.ts`](api/_lib.ts)) serves all three endpoints.
+- **Answers are data, not prose.** Each endpoint has a Zod schema. `z.toJSONSchema` turns it into the JSON schema that goes in the prompt, and the reply is parsed and checked against the same Zod schema. Every id is then checked against the building graph, so the model can only name rooms that exist. A reply that doesn't fit is dropped and the app falls back to offline search.
+- **Same question, same answer.** `temperature: 0`, and a short output budget (`maxOutputTokens: 2048`).
+- **Thinking is kept out of the answer.** Gemma 4 on the Gemini API thinks first; parts flagged `thought` are dropped before parsing, and stray ```` ```json ```` fences are stripped.
+- **Failures are planned for.** A `5xx` from Google is retried once. Text calls time out at 60 s and photo calls at 90 s. When a visitor closes the page, their request's abort signal cancels the Gemini call too, so no answer is generated for nobody.
+- **The key never reaches the browser.** It is read from a Vercel secret and sent as the `x-goog-api-key` header from the server function. The live JavaScript was checked and contains no key.
+- **Spend stays bounded.** Each IP address gets 20 text questions and 8 photos a minute. The phone shrinks photos before upload (1600 px for slips, 1280 px for signs), and the server refuses anything over 4 MB.
+- **Privacy is part of the prompt.** For slips and signs Gemma is told not to copy any name, age, phone, address or registration number into any field. Nothing is stored, and only a place id from this building comes back.
+- **A small prompt.** Place names go in English only; the whole hospital (194 places plus rules) is about 4.1k tokens.
+- **The same request works offline.** Without `GEMINI_API_KEY` the identical prompt and schema go to Gemma 4 on Ollama on a laptop. With neither, the AI badge and photo buttons hide and the local phrase matcher answers.
 
 <br>
 
