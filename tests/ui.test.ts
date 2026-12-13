@@ -8,6 +8,7 @@ import { buildFloors } from '../src/map2d/draw';
 import { G, crowdHour, enterSite, graphs, recompute, state } from '../src/state';
 import { renderAll, renderBody } from '../src/ui/render';
 import { pName, spotLabel } from '../src/ui/bound';
+import { renderAiMsg, renderSugg } from '../src/ui/head';
 import { loadGraph } from './helpers';
 
 beforeAll(() => {
@@ -263,5 +264,31 @@ describe('crowd time picker', () => {
     fresh.value = '';
     fresh.dispatchEvent(new Event('change', { bubbles: true }));
     expect(state.hourPick).toBeNull();
+  });
+});
+
+describe('AI name on screen', () => {
+  it('says Google Gemini when Gemini answers, plain AI otherwise (laptop mode)', () => {
+    state.lang = 'en';
+    state.view = 'home';
+    enterSite('hospital');
+    state.aiOn = true;
+    for (const [gemini, name] of [
+      [true, 'Google Gemini'],
+      [false, 'AI'],
+    ] as const) {
+      state.aiGemini = gemini;
+      renderAll();
+      const q = $('#q') as HTMLInputElement;
+      q.focus();
+      q.value = 'blood';
+      renderSugg();
+      expect($('#sugg .sg-ai').textContent).toBe(`Ask ${name}: “blood”`);
+      state.ai = { status: 'done', src: 'ai', en: 'Blood Bank is on the First Floor.' };
+      renderAiMsg();
+      expect($('#aimsg .src').textContent).toBe(name);
+    }
+    state.aiOn = false;
+    state.ai = { status: 'idle' };
   });
 });

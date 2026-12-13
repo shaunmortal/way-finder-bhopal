@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POST as askPOST } from '../api/ask';
 import { POST as locatePOST } from '../api/locate';
-import { ai, buildAskPrompt, graphs, sayDest, type ChatBody } from '../api/_lib';
+import { OLLAMA_MODEL, ai, buildAskPrompt, graphs, sayDest, type ChatBody } from '../api/_lib';
 
-// A stand-in for Ollama: returns whatever the test queues up (as Gemma's JSON text), or throws it.
+// A stand-in for Ollama: returns whatever the test queues up (as the model's JSON text), or throws it.
 let next: unknown;
 let lastParams: ChatBody | null = null;
 const fake = async (params: ChatBody) => {
@@ -35,7 +35,7 @@ describe('/api/ask', () => {
     const say = sayDest(graphs.hospital, 'G-07');
     expect(say.reply_hi).toContain('पर है');
     expect(await res.json()).toEqual({ destination_id: 'G-07', start_id: null, ...say });
-    expect(lastParams?.model).toBe('gemma4:e2b-it-qat');
+    expect(lastParams?.model).toBe(OLLAMA_MODEL());
   });
 
   it('drops a destination id that is not in the site', async () => {
@@ -80,7 +80,7 @@ describe('/api/locate', () => {
     next = ok({ node_id: '302', confidence: 'high', text_read: '302 OT Waiting' });
     const res = await locatePOST(req({ siteId: 'hospital', image: img }, freshIp()));
     expect(await res.json()).toEqual({ node_id: '302', text_read: '302 OT Waiting' });
-    expect(lastParams?.model).toBe('gemma4:e2b-it-qat');
+    expect(lastParams?.model).toBe(OLLAMA_MODEL());
     expect(lastParams?.messages[0].images).toEqual([Buffer.from('fake').toString('base64')]);
     next = ok({ node_id: 'X-999', confidence: 'low', text_read: '' });
     expect((await (await locatePOST(req({ siteId: 'hospital', image: img }, freshIp()))).json()).node_id).toBeNull();

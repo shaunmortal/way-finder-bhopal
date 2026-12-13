@@ -28,7 +28,7 @@ const build = (id: string) => buildGraph(parseSite(applyEdits(RAW[id], edits[id]
 
 export const graphs: Record<string, Graph> = Object.fromEntries(Object.keys(RAW).map((id) => [id, build(id)]));
 
-/** Save a site's staff edits; the routes and Gemma's place list use them from the next request on. */
+/** Save a site's staff edits; the routes and the AI's place list use them from the next request on. */
 export function setEdits(id: string, raw: unknown): Edits {
   const e = cleanEdits(RAW[id], raw);
   edits[id] = e;
@@ -43,11 +43,12 @@ export function setEdits(id: string, raw: unknown): Edits {
   return e;
 }
 
-// Gemma 4 (QAT build: the default e2b tag does not fit in 8 GB RAM) runs on this machine through Ollama (https://ollama.com): no API key, no internet once the model is pulled.
-export const MODEL = () => process.env.GEMMA_MODEL || 'gemma4:e2b-it-qat';
+// Offline mode: a small open model runs on this machine through Ollama (https://ollama.com): no API key, no internet
+// once the model is pulled. The default is a 4-bit build that fits in 8 GB RAM.
+export const OLLAMA_MODEL = () => process.env.OLLAMA_MODEL || 'gemma4:e2b-it-qat';
 /** What the UI / docs should call the model. */
 export const MODEL_LABEL = () =>
-  (process.env.GEMINI_API_KEY ? `${GEMINI_MODEL()} (Gemini API)` : `${MODEL()} (Ollama)`) +
+  (process.env.GEMINI_API_KEY ? `${GEMINI_MODEL()} (Gemini API)` : `${OLLAMA_MODEL()} (Ollama)`) +
   (process.env.ANTHROPIC_API_KEY ? ` + ${CLAUDE_MODEL()} backup` : '');
 const OLLAMA_URL = () => (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
 /** Is Ollama reachable right now? (2 s probe; false on a cloud host without Ollama, so the page hides the AI buttons.) */
@@ -81,12 +82,12 @@ async function ollamaChat(body: ChatBody, signal: AbortSignal): Promise<string> 
     eval_duration?: number;
   };
   const s = (ns = 0) => (ns / 1e9).toFixed(1) + 's';
-  console.log(`[gemma] prompt ${d.prompt_eval_count} tok ${s(d.prompt_eval_duration)} · reply ${d.eval_count} tok ${s(d.eval_duration)}`);
+  console.log(`[ollama] prompt ${d.prompt_eval_count} tok ${s(d.prompt_eval_duration)} · reply ${d.eval_count} tok ${s(d.eval_duration)}`);
   return d.message?.content ?? '';
 }
-// Same model through Google's Gemini API (set GEMINI_API_KEY): for a cloud host where there is no Ollama.
-// https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api
-const GEMINI_MODEL = () => process.env.GEMINI_MODEL || 'gemma-4-26b-a4b-it';
+// Google Gemini through the Gemini API (set GEMINI_API_KEY): what the hosted site uses. https://ai.google.dev/gemini-api/docs
+// Flash-Lite answers text in 2-3 s and read all three demo OPD slips right (Dec 2026).
+const GEMINI_MODEL = () => process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
 async function geminiChat(body: ChatBody, signal: AbortSignal): Promise<string> {
   const m = body.messages[0];
   const parts: Record<string, unknown>[] = [
@@ -98,7 +99,15 @@ async function geminiChat(body: ChatBody, signal: AbortSignal): Promise<string> 
     headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY || '' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts }],
-      generationConfig: { temperature: body.options.temperature, maxOutputTokens: 2048 },
+      generationConfig: {
+        temperature: body.options.temperature,
+        maxOutputTokens: 2048,
+        // Gemini holds the reply to the JSON schema itself, and low thinking keeps answers quick
+        // (only for gemini-* models: other models on this API may not take these options).
+        ...(GEMINI_MODEL().startsWith('gemini')
+          ? { responseMimeType: 'application/json', responseJsonSchema: body.format, thinkingConfig: { thinkingLevel: 'low' } }
+          : {}),
+      },
     }),
     signal,
   });
@@ -107,22 +116,22 @@ async function geminiChat(body: ChatBody, signal: AbortSignal): Promise<string> 
     return geminiChat({ ...body, _retried: true } as ChatBody, signal);
   if (!r.ok) throw new Error(`gemini ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const d = (await r.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
-  // Gemma 4 on the Gemini API thinks first (parts flagged `thought`); the answer is the rest.
+  // Thinking comes back as parts flagged `thought`; the answer is the rest.
   const text =
     d.candidates?.[0]?.content?.parts
       ?.filter((p) => !p.thought)
       .map((p) => p.text ?? '')
       .join('') ?? '';
-  console.log(`[gemma/gemini] ${GEMINI_MODEL()} replied ${text.length} chars`);
-  // Gemma likes to wrap JSON in ```json fences.
+  console.log(`[gemini] ${GEMINI_MODEL()} replied ${text.length} chars`);
+  // Some models wrap JSON in ```json fences.
   return text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
 }
-// Backup: Claude through the Anthropic API (set ANTHROPIC_API_KEY). Answers when Gemma is slow or fails.
+// Backup: Claude through the Anthropic API (set ANTHROPIC_API_KEY). Answers when Gemini is slow or fails.
 const CLAUDE_MODEL = () => process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 const CLAUDE_VISION_MODEL = () => process.env.CLAUDE_VISION_MODEL || CLAUDE_MODEL();
 const imageType = (b64: string): Anthropic.Beta.BetaBase64ImageSource['media_type'] =>
   b64.startsWith('iVBOR') ? 'image/png' : b64.startsWith('UklGR') ? 'image/webp' : 'image/jpeg';
-/** Claude's structured outputs need a type on every property; drop the loose ones (e.g. Gemma's optional `confidence`). */
+/** Claude's structured outputs need a type on every property; drop the loose ones (e.g. the optional `confidence`). */
 function claudeSchema(f: unknown): { type: 'object' } {
   const s = f as { type: 'object'; properties?: Record<string, Record<string, unknown>>; required?: string[] };
   const properties = Object.fromEntries(Object.entries(s.properties ?? {}).filter(([, v]) => v.type || v.anyOf || v.enum));
@@ -155,20 +164,20 @@ async function claudeChat(body: ChatBody, signal: AbortSignal): Promise<string> 
   return text;
 }
 
-/** How long Gemma gets before Claude takes over (only when ANTHROPIC_API_KEY is set). */
-const GEMMA_WAIT = () => Number(process.env.GEMMA_WAIT_MS) || 5000;
+/** How long Gemini gets before Claude takes over (only when ANTHROPIC_API_KEY is set). */
+const AI_WAIT = () => Number(process.env.AI_WAIT_MS) || 5000;
 async function defaultChat(body: ChatBody, signal: AbortSignal): Promise<string> {
   const backup = !!process.env.ANTHROPIC_API_KEY;
-  // The 5 s cut applies to the cloud Gemma only; local Ollama may need longer to load the model the first time.
+  // The 5 s cut applies to Gemini only; local Ollama may need longer to load the model the first time.
   const primary = process.env.GEMINI_API_KEY
-    ? geminiChat(body, backup ? AbortSignal.any([signal, AbortSignal.timeout(GEMMA_WAIT())]) : signal)
+    ? geminiChat(body, backup ? AbortSignal.any([signal, AbortSignal.timeout(AI_WAIT())]) : signal)
     : ollamaChat(body, signal);
   if (!backup) return primary;
   try {
     return await primary;
   } catch (err) {
     if (signal.aborted) throw err;
-    console.log('[ai] Gemma slow or failed, asking Claude:', err instanceof Error ? err.message : err);
+    console.log('[ai] Gemini slow or failed, asking Claude:', err instanceof Error ? err.message : err);
     return claudeChat(body, signal);
   }
 }
@@ -181,15 +190,15 @@ export const ai = {
   },
 };
 
-/** One prompt (+ optional raw base64 image) → JSON matching `schema`, or null if Gemma's answer does not fit it. */
-export async function gemma<T extends z.ZodType>(
+/** One prompt (+ optional raw base64 image) → JSON matching `schema`, or null if the model's answer does not fit it. */
+export async function askModel<T extends z.ZodType>(
   schema: T,
   prompt: string,
   opts: { image?: string; timeout: number; signal: AbortSignal },
 ): Promise<z.infer<T> | null> {
   const text = await ai.chat(
     {
-      model: MODEL(),
+      model: OLLAMA_MODEL(),
       stream: false,
       think: false,
       format: z.toJSONSchema(schema),
@@ -281,7 +290,7 @@ export function askPrefix(g: Graph) {
   if (pre) return pre;
   const S = g.site,
     FL = g.floors;
-  // English names only: Devanagari costs 2-3x the tokens and Gemma maps Hindi/Hinglish to these names itself.
+  // English names only: Devanagari costs 2-3x the tokens and the model maps Hindi/Hinglish to these names itself.
   const list = S.places.map((p) => `${p.id} | ${p.en} | ${FL[p.floor].en}`).join('\n');
   // Every place above is also a spot; list only what is not already there (gates, lifts, stairs) to keep the prompt short.
   const spots = g.startable
@@ -335,7 +344,7 @@ export function warm() {
   for (const g of Object.values(graphs))
     ai.chat(
       {
-        model: MODEL(),
+        model: OLLAMA_MODEL(),
         stream: false,
         think: false,
         format: 'json',

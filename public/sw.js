@@ -1,7 +1,7 @@
 // Way Finder Bhopal service worker: after the first visit the app, every building's data and its photos open without internet.
 // - App shell and site.json: network first (stay fresh), cached copy when offline.
 // - Hashed JS/CSS, photos, plan images, fonts: cache first (they never change under the same name).
-// - /api/* (Gemma, live crowd counter) is never cached; the app has its own offline fallbacks for those.
+// - /api/* (AI, live crowd counter) is never cached; the app has its own offline fallbacks for those.
 const CACHE = 'wayfinder-v1';
 const SITES = ['hospital'];
 

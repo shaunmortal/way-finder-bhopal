@@ -1,6 +1,6 @@
 // POST /api/ask {siteId, query, startId, lang} → {destination_id, start_id, reply_en, reply_hi}
 import { z } from 'zod';
-import { buildAskPrompt, fail, failFrom, gemma, graphs, idOf, json, rateLimited, readJson, sayDest } from './_lib.js';
+import { buildAskPrompt, fail, failFrom, askModel, graphs, idOf, json, rateLimited, readJson, sayDest } from './_lib.js';
 
 const Answer = z.object({
   destination_id: z.string().nullable(),
@@ -17,7 +17,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!g || !query || !start) return fail('bad_request');
 
   try {
-    const o = await gemma(Answer, buildAskPrompt(g, query, start), { timeout: 60_000, signal: req.signal });
+    const o = await askModel(Answer, buildAskPrompt(g, query, start), { timeout: 60_000, signal: req.signal });
     if (!o) return fail('upstream');
     // Never trust ids from the model: keep only ones that exist in this site.
     const dest = idOf(o.destination_id, (id) => !!g.places[id]);

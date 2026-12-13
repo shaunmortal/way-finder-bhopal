@@ -1,6 +1,6 @@
 // POST /api/locate {siteId, image: "data:image/jpeg;base64,..."} → {node_id, text_read}
 import { z } from 'zod';
-import { buildPhotoPrompt, fail, failFrom, gemma, graphs, idOf, json, rateLimited, readJson } from './_lib.js';
+import { buildPhotoPrompt, fail, failFrom, askModel, graphs, idOf, json, rateLimited, readJson } from './_lib.js';
 
 const Answer = z.object({
   node_id: z.string().nullable(),
@@ -19,7 +19,7 @@ export async function POST(req: Request): Promise<Response> {
   if (m[2].length > MAX_B64) return fail('too_large');
 
   try {
-    const o = await gemma(Answer, buildPhotoPrompt(g), { image: m[2], timeout: 90_000, signal: req.signal });
+    const o = await askModel(Answer, buildPhotoPrompt(g), { image: m[2], timeout: 90_000, signal: req.signal });
     if (!o) return fail('upstream');
     return json({
       node_id: idOf(o.node_id, (id) => g.startable.includes(id)),

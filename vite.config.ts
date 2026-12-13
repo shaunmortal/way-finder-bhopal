@@ -83,7 +83,7 @@ function apiRoutes(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // Make .env (GEMMA_MODEL, OLLAMA_URL…) visible to the api handlers; never exposed to the browser.
+  // Make .env (GEMINI_API_KEY, OLLAMA_URL…) visible to the api handlers; never exposed to the browser.
   Object.assign(process.env, { ...loadEnv(mode, process.cwd(), ''), ...process.env });
   return {
     plugins: [apiRoutes()],

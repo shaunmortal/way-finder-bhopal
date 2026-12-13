@@ -15,6 +15,9 @@ export function startMatches(q: string): Place[] {
   return localMatch(g, q, g.nodes[state.start].floor).filter((p) => g.startable.includes(p.id));
 }
 
+/** Who answers: the hosted site uses Google Gemini; the offline laptop mode runs a local model, so just "AI". */
+const aiName = () => (state.aiGemini ? 'Google Gemini' : 'AI');
+
 const micOk = () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
 
 export const codeChip = (p: Place) => `<span class="code cat-${p.cat}">${esc(p.num ? p.id : p.code)}</span>`;
@@ -94,7 +97,7 @@ export function renderSugg() {
     )
     .join('');
   if (state.aiOn && !where)
-    h += `<button type="button" class="sg sg-ai" data-act="ask">${icon('spark', 18)}<span>${esc(tr('askGemma', q.slice(0, 60)))}</span></button>`;
+    h += `<button type="button" class="sg sg-ai" data-act="ask">${icon('spark', 18)}<span>${esc(tr('askAi', q.slice(0, 60), aiName()))}</span></button>`;
   if (!h) h = `<p class="sg-empty">${esc(tr('noMatch'))}</p>`;
   box.innerHTML = h;
   box.hidden = false;
@@ -122,7 +125,7 @@ export function renderAiMsg() {
     el.innerHTML = `<span class="spin" aria-hidden="true"></span><p>${esc(tr('thinking'))}</p><button type="button" class="btn-link" data-act="stopai">${esc(tr('stop'))}</button>`;
     return;
   }
-  const src = a.src === 'gemma' ? tr('viaGemma') : a.src === 'search' ? tr('viaSearch') : '';
-  el.innerHTML = `${icon(a.src === 'gemma' ? 'spark' : 'info', 18)}<p>${src ? `<span class="src">${esc(src)}</span>` : ''}</p><button type="button" class="icon-btn" data-act="closeai" aria-label="${esc(tr('clear'))}">${icon('x', 16)}</button>`;
+  const src = a.src === 'ai' ? aiName() : a.src === 'search' ? tr('viaSearch') : '';
+  el.innerHTML = `${icon(a.src === 'ai' ? 'spark' : 'info', 18)}<p>${src ? `<span class="src">${esc(src)}</span>` : ''}</p><button type="button" class="icon-btn" data-act="closeai" aria-label="${esc(tr('clear'))}">${icon('x', 16)}</button>`;
   el.querySelector('p')!.append(document.createTextNode((state.lang === 'hi' ? a.hi || a.en : a.en || a.hi) || ''));
 }

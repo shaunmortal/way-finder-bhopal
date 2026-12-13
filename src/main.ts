@@ -35,10 +35,11 @@ async function boot() {
     /* storage blocked */
   }
   if (mode !== '2d') toggle3D(true, mode === 'real');
-  // Gemma features appear only when Ollama answers; routing and search never wait for this.
-  aiStatus().then((on) => {
+  // AI features appear only when a model answers; routing and search never wait for this.
+  aiStatus().then(({ ai: on, gemini }) => {
     state.aiAvail = on;
-    state.aiOn = on && !false;
+    state.aiOn = on;
+    state.aiGemini = gemini;
     if (on) renderAll(); // show the AI-only buttons (Ask AI, slip photo, sign photo)
   });
   // Production builds keep working offline after the first visit (dev skips this to avoid stale caches).

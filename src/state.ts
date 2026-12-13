@@ -31,10 +31,12 @@ export interface AppState {
   query: string;
   cat: string;
   dirQ: string;
-  ai: { status: 'idle' | 'thinking' | 'done'; src?: 'gemma' | 'search' | 'note'; en?: string; hi?: string };
+  ai: { status: 'idle' | 'thinking' | 'done'; src?: 'ai' | 'search' | 'note'; en?: string; hi?: string };
   photo: { status: 'idle' | 'reading' | 'found' | 'none'; text?: string };
   aiOn: boolean;
   aiAvail: boolean;
+  /** The server answers with Google Gemini (not the laptop's offline model), so the screen can name it. */
+  aiGemini: boolean;
   avoidCrowd: boolean;
   /** Hour used for crowd estimates; null = the phone's clock (a picker lets a demo show 10 am at 3 pm). */
   hourPick: number | null;
@@ -78,6 +80,7 @@ export const state: AppState = {
   photo: { status: 'idle' },
   aiOn: false,
   aiAvail: false,
+  aiGemini: false,
   avoidCrowd: true,
   hourPick: null,
   routeIdx: null,

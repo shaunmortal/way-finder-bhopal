@@ -21,13 +21,14 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
   return data as T;
 }
 
-/** Whether the server can reach Gemma (Ollama). False when offline or on a static host without api/. */
-export async function aiStatus(): Promise<boolean> {
+/** Whether the server can reach a model, and whether that is Google Gemini. Both false offline or on a static host. */
+export async function aiStatus(): Promise<{ ai: boolean; gemini: boolean }> {
   try {
     const r = await fetch('/api/status');
-    return r.ok && !!(await r.json()).ai;
+    const d = r.ok ? await r.json() : {};
+    return { ai: !!d.ai, gemini: !!d.gemini };
   } catch {
-    return false;
+    return { ai: false, gemini: false };
   }
 }
 

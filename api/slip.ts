@@ -1,9 +1,9 @@
 // POST /api/slip {siteId, image: "data:image/jpeg;base64,..."} → {destination_id, reply_en, reply_hi, text_read}
 // Reads an OPD slip / prescription photo and finds the department or room it sends the patient to.
-// The slip has personal details on it: the prompt tells Gemma not to repeat them, nothing is stored, and only
+// The slip has personal details on it: the prompt tells the model not to repeat them, nothing is stored, and only
 // a place id from this building is returned.
 import { z } from 'zod';
-import { fail, failFrom, gemma, graphs, idOf, json, rateLimited, readJson, sayDest } from './_lib.js';
+import { fail, failFrom, askModel, graphs, idOf, json, rateLimited, readJson, sayDest } from './_lib.js';
 
 const Answer = z.object({
   destination_id: z.string().nullable(),
@@ -37,7 +37,7 @@ Rules:
 - text_read: only the department / room / test words you used, nothing personal.`;
 
   try {
-    const o = await gemma(Answer, prompt, { image: m[2], timeout: 90_000, signal: req.signal });
+    const o = await askModel(Answer, prompt, { image: m[2], timeout: 90_000, signal: req.signal });
     if (!o) return fail('upstream');
     const dest = idOf(o.destination_id, (id) => !!g.places[id] && !g.places[id].gate);
     return json({

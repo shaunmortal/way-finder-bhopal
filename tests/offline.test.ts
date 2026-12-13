@@ -1,4 +1,4 @@
-// Everything except Gemma runs on the phone. These tests prove it for every place in every building.
+// Everything except the AI runs on the phone. These tests prove it for every place in every building.
 import { describe, expect, it } from 'vitest';
 import { localMatch, parseTrip } from '../src/ai/localMatch';
 import type { Graph } from '../src/data/types';
@@ -12,7 +12,7 @@ describe.each(sites.map((g) => [g.site.id, g] as [string, Graph]))('%s works ful
   const places = g.site.places;
   const spots = g.startable;
 
-  it('every spot can reach every place (all pairs, no Gemma, no network)', () => {
+  it('every spot can reach every place (all pairs, no AI, no network)', () => {
     let pairs = 0;
     const missing: string[] = [];
     for (const a of spots)

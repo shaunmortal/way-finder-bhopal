@@ -27,7 +27,7 @@ describe('admin api', () => {
     expect((await post({ siteId: 'hospital' }, 'staff123')).status).toBe(200);
   });
 
-  it('saves a rename that routes, search and Gemma all see; drops unknown ids and fields', async () => {
+  it('saves a rename that routes, search and the AI all see; drops unknown ids and fields', async () => {
     process.env.ADMIN_PASSWORD = 'staff123';
     const r = await post(
       {

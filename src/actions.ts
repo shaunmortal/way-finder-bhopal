@@ -56,9 +56,9 @@ let recog: Recog | null = null;
 
 /**
  * Mic input (Web Speech API). Always listens in hi-IN: it understands Hindi, Hinglish and Indian English, and
- * Gemma / the offline search read both Devanagari and Latin text. Words appear in the box while speaking.
+ * The AI / the offline search read both Devanagari and Latin text. Words appear in the box while speaking.
  */
-function listen(onText: (text: string) => void = (text) => askGemma(text, true)) {
+function listen(onText: (text: string) => void = (text) => askAi(text, true)) {
   const w = window as unknown as { SpeechRecognition?: new () => Recog; webkitSpeechRecognition?: new () => Recog };
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   if (!Ctor) return toast(tr('micNo'));
@@ -179,7 +179,7 @@ const biKey = (key: string, ...a: unknown[]) => bi((l) => t(l, key, ...a));
 const biPlace = (key: string, id: string) => bi((l) => t(l, key, T.placeLabel(G().places[id], l)));
 
 /** Show a reply under the ask box; read it aloud too when the question was spoken into the mic. */
-function reply(src: 'gemma' | 'search' | 'note', msg: Bilingual, aloud: boolean) {
+function reply(src: 'ai' | 'search' | 'note', msg: Bilingual, aloud: boolean) {
   state.ai = { status: 'done', src, ...msg };
   renderAiMsg();
   if (aloud) speak(msg);
@@ -196,7 +196,7 @@ function localPick(q: string, afterError = false, aloud = false) {
       ? bi((l) => t(l, 'tripSet', T.spotLabel(g, trip.start!, l), T.placeLabel(g.places[state.dest!], l)))
       : biPlace('destSet', state.dest!)
     : bi((l) => t(l, 'hereAsk', T.spotLabel(g, trip.start!, l)));
-  reply('search', afterError ? biKey('gemmaErr') : msg, aloud);
+  reply('search', afterError ? biKey('aiErr') : msg, aloud);
 }
 
 /** Set "you are here" and/or the destination from one sentence; with only a start, keep any destination already chosen. */
@@ -219,8 +219,8 @@ const stopAi = () => {
   aiCtl = null;
 };
 
-/** Ask Gemma 4 (local, via Ollama) to understand free text; on any failure use the offline search instead. */
-async function askGemma(q: string, aloud = false) {
+/** Ask the AI (Google Gemini, or the laptop's offline model) to understand free text; on any failure use the offline search instead. */
+async function askAi(q: string, aloud = false) {
   q = q.trim();
   if (!q) return;
   if (!state.aiOn) return localPick(q, false, aloud);
@@ -239,9 +239,9 @@ async function askGemma(q: string, aloud = false) {
       said = o.reply_en && o.reply_hi ? { en: o.reply_en, hi: o.reply_hi } : null,
       start = o.start_id && g.startable.includes(o.start_id) ? o.start_id : null,
       dest = o.destination_id && g.places[o.destination_id] ? o.destination_id : null;
-    if (!start && !dest) return reply('gemma', said ?? biKey('noMatch'), aloud);
+    if (!start && !dest) return reply('ai', said ?? biKey('noMatch'), aloud);
     applyTrip(start, dest);
-    reply('gemma', said ?? (dest ? biPlace('destSet', dest) : bi((l) => t(l, 'hereAsk', T.spotLabel(g, start!, l)))), aloud);
+    reply('ai', said ?? (dest ? biPlace('destSet', dest) : bi((l) => t(l, 'hereAsk', T.spotLabel(g, start!, l)))), aloud);
   } catch (e) {
     if (aiCtl !== ctl) return;
     aiCtl = null;
@@ -282,7 +282,7 @@ async function whereByVoice(text: string) {
   reply('note', biKey('noMatch'), true);
 }
 
-/** OPD slip / prescription photo → Gemma reads the department or room → route there. */
+/** OPD slip / prescription photo → the AI reads the department or room → route there. */
 async function slipToRoute(file: File) {
   const site = state.site;
   stopAi();
@@ -295,7 +295,7 @@ async function slipToRoute(file: File) {
     const g = G();
     if (!o.destination_id || !g.places[o.destination_id]) return reply('note', biKey('slipNone'), false);
     goTo(o.destination_id);
-    reply('gemma', o.reply_en && o.reply_hi ? { en: o.reply_en, hi: o.reply_hi } : biPlace('destSet', o.destination_id), false);
+    reply('ai', o.reply_en && o.reply_hi ? { en: o.reply_en, hi: o.reply_hi } : biPlace('destSet', o.destination_id), false);
   } catch (e) {
     const code = e instanceof AiFail ? e.code : 'upstream';
     if (code === 'no_key') state.aiOn = false;
@@ -303,7 +303,7 @@ async function slipToRoute(file: File) {
   }
 }
 
-/** "Where am I" from a photo of a nearby sign (Gemma 4 vision). */
+/** "Where am I" from a photo of a nearby sign (read by the AI from the photo). */
 async function locateByPhoto(file: File) {
   const site = state.site;
   state.photo = { status: 'reading' };
@@ -749,7 +749,7 @@ export function act(el: { dataset: DOMStringMap; classList?: DOMTokenList; setAt
       setStart(d.id!);
       break;
     case 'ask':
-      askGemma($<HTMLInputElement>('#q')?.value ?? '');
+      askAi($<HTMLInputElement>('#q')?.value ?? '');
       break;
     case 'stopai':
       stopAi();
@@ -979,7 +979,7 @@ export function wireEvents() {
       const spot = startMatches(q)[0];
       return spot ? setStart(spot.id) : toast(tr('noMatch'));
     }
-    askGemma(q);
+    askAi(q);
   });
   document.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
