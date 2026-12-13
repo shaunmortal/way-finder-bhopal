@@ -2,6 +2,13 @@
 
 <a href="https://way-finder-bhopal.vercel.app"><img src="docs/banner.jpg" alt="Way Finder Bhopal — indoor navigation for hospitals, in your own language" width="100%"></a>
 
+### 🏥 A real-world problem you have already faced
+
+You walk into a big hospital with the parchi in your hand and no idea where the department is.<br>
+You ask the guard, then a nurse, then someone in the corridor, and still take the wrong turn.
+
+**Way Finder Bhopal shows the way on your phone, in your own language, and Google Gemini understands what you say and reads your OPD slip.**
+
 <br>
 
 [![Open the app](https://img.shields.io/badge/▶%20%20Open%20the%20app-way--finder--bhopal.vercel.app/app-2563eb?style=for-the-badge)](https://way-finder-bhopal.vercel.app/app/)
@@ -9,7 +16,7 @@
 [![Google Gemini](https://img.shields.io/badge/🤖%20%20How%20Google%20Gemini%20is%20used-read%20below-7c3aed?style=for-the-badge)](#google-gemini-inside)
 [![Gemini API](https://img.shields.io/badge/✨%20%20Best%20use%20of%20the%20Gemini%20API-read%20below-4285f4?style=for-the-badge)](#best-use-of-the-google-gemini-api)
 
-[![Tests](https://img.shields.io/badge/tests-111-22c55e?logo=vitest&logoColor=white)](tests)
+[![Tests](https://img.shields.io/badge/tests-116-22c55e?logo=vitest&logoColor=white)](tests)
 [![Offline](https://img.shields.io/badge/routing-100%25%20offline-0f172a)](src/engine)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Three.js](https://img.shields.io/badge/3D-Three.js-000?logo=threedotjs&logoColor=white)](src/map3d)
@@ -27,7 +34,7 @@
 
 ## What it does
 
-**A real-world problem, solved with Google Gemini.** Walk into a large government hospital in India and the first problem is not the illness, it is finding the department. Thousands of visitors come in every day, many for the first time, from villages and small towns. They hold an OPD slip they can't fully read, follow signboards in a language they don't think in, and ask one guard after another. Patients miss their turn, attendants get lost between blocks, and staff spend their day repeating directions.
+**Why it matters.** Walk into a large government hospital in India and the first problem is not the illness, it is finding the department. Thousands of visitors come in every day, many for the first time, from villages and small towns. They hold an OPD slip they can't fully read, follow signboards in a language they don't think in, and ask one guard after another. Patients miss their turn, attendants get lost between blocks, and staff spend their day repeating directions.
 
 Way Finder Bhopal fixes that: a QR code on the wall tells the app where you stand, you say where you need to go — in whatever language you think in — and a route appears on a map of the building and walks you there step by step. Routing runs in the browser, so it works on a cheap phone with no signal. **Google Gemini** does the parts that need understanding: what a person says in Hindi, Hinglish or English, and what is written on their OPD slip or on the sign in front of them.
 
@@ -232,7 +239,7 @@ The live site runs **Google Gemini (`gemini-3.1-flash-lite`) through the Gemini 
 ```bash
 npm install
 npm run dev        # http://localhost:5173  (landing)  ·  /app/  (the app)
-npm test           # 111 tests
+npm test           # 116 tests
 npm run build
 ```
 
