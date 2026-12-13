@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo OPD parchi · Raasta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;700&family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Three demo OPD slips for "Demo City Hospital" (a made-up building) to test the slip-photo feature.
+         Print on A4 and cut along the dashed lines, or open ?only=1|2|3 to show one slip on a phone screen. */
+      :root {
+        --ink: #1b2130;
+        --blue: #1d4ed8;
+        --pen: #1e3a8a;
+        --red: #b91c1c;
+        --paper: #fffdf7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #e5e7eb;
+        font-family: Hind, system-ui, sans-serif;
+        color: var(--ink);
+      }
+      .sheet {
+        max-width: 800px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+      }
+      .slip {
+        background: var(--paper);
+        border: 1px solid #c9c4b4;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        padding: 18px 22px 16px;
+        position: relative;
+        page-break-inside: avoid;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 2px solid var(--blue);
+        padding-bottom: 10px;
+      }
+      .logo {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: var(--blue);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 26px;
+        flex: none;
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.15;
+      }
+      .head h1 small {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+      }
+      .head .form {
+        margin-left: auto;
+        text-align: right;
+        font-size: 13px;
+        color: #475569;
+      }
+      .head .form b {
+        display: block;
+        font-size: 16px;
+        color: var(--ink);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      td {
+        padding: 5px 4px;
+        border-bottom: 1px dotted #c9c4b4;
+        vertical-align: top;
+      }
+      td:first-child {
+        width: 34%;
+        color: #475569;
+      }
+      .mono {
+        font-family: 'IBM Plex Mono', monospace;
+      }
+      .refer {
+        margin-top: 12px;
+        border: 2px solid var(--red);
+        padding: 10px 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .refer .to {
+        font-size: 13px;
+        color: var(--red);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        flex: none;
+      }
+      .refer .where {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .refer .where small {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+      }
+      .pen {
+        font-family: Kalam, cursive;
+        color: var(--pen);
+        font-size: 21px;
+        line-height: 1.35;
+        margin-top: 12px;
+        min-height: 72px;
+        transform: rotate(-0.6deg);
+      }
+      .pen .rx {
+        font-size: 30px;
+        font-weight: 700;
+        margin-right: 8px;
+      }
+      .sign {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 8px;
+        font-size: 12px;
+        color: #475569;
+      }
+      .sign .pen {
+        margin: 0;
+        min-height: 0;
+        font-size: 24px;
+      }
+      .stamp {
+        position: absolute;
+        right: 26px;
+        top: 86px;
+        border: 2px solid var(--blue);
+        color: var(--blue);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        transform: rotate(-8deg);
+        opacity: 0.75;
+      }
+      .cut {
+        border-top: 1px dashed #94a3b8;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        height: 0;
+        line-height: 0;
+      }
+      .note {
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+        margin: 4px 0 10px;
+      }
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+        .slip {
+          box-shadow: none;
+        }
+        .note {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <p class="note">
+        Demo OPD slips for Raasta. Print and cut, or show one on a phone: add <span class="mono">?only=1</span>,
+        <span class="mono">2</span> or <span class="mono">3</span> to the address. Then in the app, tap the slip icon and take a photo.
+      </p>
+
+      <section class="slip" data-slip="1">
+        <div class="head">
+          <div class="logo">+</div>
+          <h1>डेमो सिटी अस्पताल <small>Demo City Hospital · OPD Registration Slip / ओपीडी पर्ची</small></h1>
+          <div class="form"><b class="mono">OPD-2026-04817</b>Reg. counter 2 · 09:40</div>
+        </div>
+        <div class="stamp">OPD · REGISTERED</div>
+        <table>
+          <tr>
+            <td>Patient / मरीज़</td>
+            <td><b>Ramesh Kumar</b> · 54 Y · M</td>
+          </tr>
+          <tr>
+            <td>Department / विभाग</td>
+            <td>General Medicine OPD · मेडिसिन ओपीडी · Room G-07</td>
+          </tr>
+          <tr>
+            <td>Doctor</td>
+            <td>Dr. S. Verma</td>
+          </tr>
+        </table>
+        <div class="pen">
+          <span class="rx">℞</span>CBC, Blood group &amp; cross-match →<br />Blood Bank, Room 101, 1st floor · ब्लड बैंक, पहली मंज़िल
+        </div>
+        <div class="refer">
+          <div class="to">Go to / जाएँ</div>
+          <div class="where">Blood Bank · ब्लड बैंक <small>Room 101 · First Floor · पहली मंज़िल</small></div>
+        </div>
+        <div class="sign"><span>Valid today only · केवल आज के लिए</span><span class="pen">S. Verma</span></div>
+      </section>
+
+      <div class="cut">✂</div>
+
+      <section class="slip" data-slip="2">
+        <div class="head">
+          <div class="logo">+</div>
+          <h1>डेमो सिटी अस्पताल <small>Demo City Hospital · OPD Registration Slip / ओपीडी पर्ची</small></h1>
+          <div class="form"><b class="mono">OPD-2026-04822</b>Reg. counter 1 · 10:05</div>
+        </div>
+        <div class="stamp">OPD · REGISTERED</div>
+        <table>
+          <tr>
+            <td>Patient / मरीज़</td>
+            <td><b>Sunita Devi</b> · 38 Y · F</td>
+          </tr>
+          <tr>
+            <td>Department / विभाग</td>
+            <td>Surgery OPD · सर्जरी ओपीडी · Room G-03</td>
+          </tr>
+          <tr>
+            <td>Doctor</td>
+            <td>Dr. A. Khan</td>
+          </tr>
+        </table>
+        <div class="pen"><span class="rx">℞</span>X-Ray chest PA view →<br />X-Ray, Room G-08, Ground floor · एक्स-रे, भूतल</div>
+        <div class="refer">
+          <div class="to">Go to / जाएँ</div>
+          <div class="where">X-Ray · एक्स-रे <small>Room G-08 · Ground Floor · भूतल</small></div>
+        </div>
+        <div class="sign"><span>Valid today only · केवल आज के लिए</span><span class="pen">A. Khan</span></div>
+      </section>
+
+      <div class="cut">✂</div>
+
+      <section class="slip" data-slip="3">
+        <div class="head">
+          <div class="logo">+</div>
+          <h1>डेमो सिटी अस्पताल <small>Demo City Hospital · OPD Registration Slip / ओपीडी पर्ची</small></h1>
+          <div class="form"><b class="mono">OPD-2026-04831</b>Reg. counter 3 · 10:20</div>
+        </div>
+        <div class="stamp">OPD · REGISTERED</div>
+        <table>
+          <tr>
+            <td>Patient / मरीज़</td>
+            <td><b>Mohan Lal</b> · 61 Y · M</td>
+          </tr>
+          <tr>
+            <td>Department / विभाग</td>
+            <td>Paediatrics OPD · बाल रोग ओपीडी · Room G-05 (with grandchild)</td>
+          </tr>
+          <tr>
+            <td>Doctor</td>
+            <td>Dr. P. Joshi</td>
+          </tr>
+        </table>
+        <div class="pen">
+          <span class="rx">℞</span>Blood sugar (fasting), CBC →<br />Sample Collection, Room G-09 · सैंपल कलेक्शन (खून जाँच), भूतल
+        </div>
+        <div class="refer">
+          <div class="to">Go to / जाएँ</div>
+          <div class="where">Sample Collection · सैंपल कलेक्शन <small>Room G-09 · Ground Floor · भूतल</small></div>
+        </div>
+        <div class="sign"><span>Valid today only · केवल आज के लिए</span><span class="pen">P. Joshi</span></div>
+      </section>
+    </div>
+    <script>
+      // ?only=N shows a single slip (for a phone screen); everything else is hidden.
+      const only = new URLSearchParams(location.search).get('only');
+      if (only) {
+        document.querySelectorAll('.slip, .cut, .note').forEach((el) => {
+          el.hidden = el.dataset.slip !== only;
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Raasta Staff</title>
+    <style>
+      :root {
+        --bg: #ecf0f6;
+        --surface: #ffffff;
+        --ink: #0f1b2d;
+        --ink-2: #46566c;
+        --line: #d8e0eb;
+        --primary: #1557e6;
+        --ok: #11734f;
+        --bad: #b42318;
+        --bad-soft: #fde8e6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #0a111d;
+          --surface: #111b2b;
+          --ink: #e6edf7;
+          --ink-2: #9eafc6;
+          --line: #24344c;
+          --primary: #5b8cff;
+          --ok: #4cc79a;
+          --bad: #ff8a80;
+          --bad-soft: #3a1714;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 22px 0 8px;
+        color: var(--ink-2);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      p {
+        margin: 0 0 12px;
+        color: var(--ink-2);
+      }
+      label.row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      label.row:has(input:checked) {
+        border-color: var(--bad);
+        background: var(--bad-soft);
+      }
+      label.row input {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      label.row small {
+        display: block;
+        color: var(--ink-2);
+      }
+      input[type='password'] {
+        width: 100%;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      button {
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #msg {
+        min-height: 1.5em;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      #msg.ok {
+        color: var(--ok);
+      }
+      #msg.err {
+        color: var(--bad);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Staff: closed lifts &amp; corridors</h1>
+      <p>Tick what is closed / जो बंद है उसे चुनें. Visitor routes go around it within about 20 seconds.</p>
+
+      <h2>Admin password / पासवर्ड</h2>
+      <input id="key" type="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password" />
+
+      <h2>Lifts &amp; stairs / लिफ्ट और सीढ़ियाँ</h2>
+      <div id="groups"></div>
+
+      <h2>Corridors / गलियारे</h2>
+      <div id="zones"></div>
+
+      <button id="save" type="button">Save / सेव करें</button>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </main>
+    <script>
+      const SITE = new URLSearchParams(location.search).get('site') || 'hospital';
+      const $ = (s) => document.querySelector(s);
+      const KEY = 'raasta-admin';
+      try {
+        $('#key').value = sessionStorage.getItem(KEY) || '';
+      } catch {
+        /* storage blocked: type the key each time */
+      }
+
+      const say = (text, ok) => {
+        $('#msg').textContent = text;
+        $('#msg').className = ok ? 'ok' : 'err';
+      };
+
+      function row(box, id, title, sub, checked) {
+        const l = document.createElement('label');
+        l.className = 'row';
+        const i = Object.assign(document.createElement('input'), { type: 'checkbox', value: id, checked });
+        const t = document.createElement('span');
+        t.textContent = title;
+        const s = document.createElement('small');
+        s.textContent = sub;
+        t.append(s);
+        l.append(i, t);
+        box.append(l);
+      }
+
+      async function load() {
+        try {
+          const [site, closed] = await Promise.all([
+            fetch(`/sites/${encodeURIComponent(SITE)}/site.json`).then((r) => r.json()),
+            fetch(`/api/staff?siteId=${encodeURIComponent(SITE)}`).then((r) => r.json()),
+          ]);
+          // One row per lift/stairs group (a group spans all floors), named after its first core.
+          const groups = new Map();
+          for (const c of site.cores) if (!groups.has(c.group)) groups.set(c.group, c);
+          for (const [id, c] of groups) row($('#groups'), id, c.en || id, c.hi || '', closed.groups.includes(id));
+          for (const z of site.busy || []) row($('#zones'), z.id, z.en, z.hi, closed.zones.includes(z.id));
+        } catch {
+          say('Could not load the building data. Check the internet and reload.', false);
+        }
+      }
+
+      $('#save').addEventListener('click', async () => {
+        const key = $('#key').value.trim();
+        if (!key) return say('Enter the admin password first / पहले पासवर्ड डालें.', false);
+        try {
+          sessionStorage.setItem(KEY, key);
+        } catch {
+          /* storage blocked */
+        }
+        const ticked = (box) => [...document.querySelectorAll(`${box} input:checked`)].map((i) => i.value);
+        try {
+          const r = await fetch('/api/staff', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-admin-key': key },
+            body: JSON.stringify({ siteId: SITE, groups: ticked('#groups'), zones: ticked('#zones') }),
+          });
+          if (r.status === 403) return say('Wrong password / पासवर्ड ग़लत है.', false);
+          if (r.status === 429) return say('Too many tries. Wait a minute.', false);
+          if (!r.ok) return say(`Save failed (${r.status}).`, false);
+          const c = await r.json();
+          const n = c.groups.length + c.zones.length;
+          say(n ? `Saved: ${n} closed / ${n} बंद.` : 'Saved: everything open / सब खुला है.', true);
+        } catch {
+          say('No connection. Try again.', false);
+        }
+      });
+
+      load();
+    </script>
+  </body>
+</html>
