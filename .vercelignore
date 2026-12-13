@@ -1,0 +1,10 @@
+# Vercel CLI uploads the working folder and ignores .gitignore: never ship local secrets or scratch files.
+.env
+.env.*
+!.env.example
+.data
+reference
+dist
+docs
+CLAUDE.md
+SPEC.md
