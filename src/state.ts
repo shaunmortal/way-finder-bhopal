@@ -36,6 +36,8 @@ export interface AppState {
   aiOn: boolean;
   aiAvail: boolean;
   avoidCrowd: boolean;
+  /** Hour used for crowd estimates; null = the phone's clock (a picker lets a demo show 10 am at 3 pm). */
+  hourPick: number | null;
   /** Route option the visitor tapped; null = the suggested one. */
   routeIdx: number | null;
   plan: Plan | null;
@@ -77,6 +79,7 @@ export const state: AppState = {
   aiOn: false,
   aiAvail: false,
   avoidCrowd: true,
+  hourPick: null,
   routeIdx: null,
   plan: null,
   live: null,
@@ -112,7 +115,7 @@ try {
   seed = Math.random();
 }
 
-export const crowdHour = () => new Date().getHours() + new Date().getMinutes() / 60;
+export const crowdHour = () => state.hourPick ?? new Date().getHours() + new Date().getMinutes() / 60;
 
 /** Live counts for the current building if fetched in the last 90 s, else null (offline estimate only). */
 export const liveNow = () => (state.live && state.live.site === state.site && Date.now() - state.live.at < 90_000 ? state.live : null);

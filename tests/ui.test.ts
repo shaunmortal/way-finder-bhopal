@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { act, wireEvents } from '../src/actions';
 import { initViewport } from '../src/map2d/viewport';
 import { buildFloors } from '../src/map2d/draw';
-import { G, enterSite, graphs, recompute, state } from '../src/state';
+import { G, crowdHour, enterSite, graphs, recompute, state } from '../src/state';
 import { renderAll, renderBody } from '../src/ui/render';
 import { pName, spotLabel } from '../src/ui/bound';
 import { loadGraph } from './helpers';
@@ -215,9 +215,15 @@ describe('moving on without Next', () => {
   });
 });
 
+let wired = false;
+const wire = () => {
+  if (!wired) wireEvents(); // document listeners: add them once per file
+  wired = true;
+};
+
 describe('changing where you are', () => {
   it('Change turns the search box into "where are you": suggestions and Enter set the start', () => {
-    wireEvents();
+    wire();
     state.lang = 'en';
     enterSite('hospital', '301');
     state.dest = null;
@@ -237,5 +243,25 @@ describe('changing where you are', () => {
     expect(state.view).toBe('home');
     expect($('#askForm .ask-label').textContent).toBe('Where do you need to go?');
     expect(($('#q') as HTMLInputElement).value).toBe('');
+  });
+});
+
+describe('crowd time picker', () => {
+  it('picking 10 am estimates crowds for 10 am and keeps the choice after re-render', () => {
+    wire();
+    state.lang = 'en';
+    enterSite('hospital', 'GF-GATE3');
+    state.dest = 'G-07';
+    recompute();
+    renderAll();
+    const sel = $('#tg-hour') as HTMLSelectElement;
+    sel.value = '10';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(crowdHour()).toBe(10);
+    expect(($('#tg-hour') as HTMLSelectElement).value).toBe('10');
+    const fresh = $('#tg-hour') as HTMLSelectElement; // the body re-rendered: a new select
+    fresh.value = '';
+    fresh.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(state.hourPick).toBeNull();
   });
 });

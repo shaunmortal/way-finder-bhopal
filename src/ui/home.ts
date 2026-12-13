@@ -34,7 +34,7 @@ function crowdPanel() {
   const p = state.plan!,
     cur = Math.min(state.routeIdx ?? p.pick, p.routes.length - 1);
   let h = `<div class="crowd"><div class="crowd-head"><b>${icon('walk', 18)}${esc(tr('crowdT'))}</b>
-    <label class="crowd-time"><span>${esc(tr('timeLbl'))}</span><select id="tg-hour">${HOURS.map(([k, v]) => `<option value="${v ?? ''}"${null === v ? ' selected' : ''}>${esc(tr(k))}</option>`).join('')}</select></label></div>`;
+    <label class="crowd-time"><span>${esc(tr('timeLbl'))}</span><select id="tg-hour">${HOURS.map(([k, v]) => `<option value="${v ?? ''}"${state.hourPick === v ? ' selected' : ''}>${esc(tr(k))}</option>`).join('')}</select></label></div>`;
   if (p.routes.length > 1)
     h += `<div class="ropts" role="group" aria-label="${esc(tr('crowdT'))}">${p.routes
       .map(

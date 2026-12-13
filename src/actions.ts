@@ -36,7 +36,7 @@ export async function toggle3D(on: boolean, real = false) {
   } finally {
     msg.hidden = true;
   }
-  renderChrome(hooks.is3D());
+  renderChrome();
 }
 
 interface RecogResult {
@@ -116,7 +116,7 @@ const stepBoth = (st: Step): Bilingual => bi((l) => T.stepText(G(), okRoute()!, 
 
 const scrollTo = (sel: string) => $(sel).scrollIntoView({ behavior: 'smooth', block: 'start' });
 const redraw = () => {
-  renderChrome(hooks.is3D());
+  renderChrome();
   renderHead();
   renderBody();
   renderMap();
@@ -154,7 +154,7 @@ export function setStart(id: string) {
     query,
   });
   recompute();
-  renderAll(hooks.is3D());
+  renderAll();
   fitRoute();
   toast(tr('startSet', spotLabel(id)));
 }
@@ -169,7 +169,7 @@ export function switchSite(id: string, startId?: string | null) {
   refreshLive();
   buildFloors($('#floors'));
   recompute();
-  renderAll(hooks.is3D());
+  renderAll();
   fitRoute();
 }
 
@@ -209,7 +209,7 @@ function applyTrip(start: string | null, dest: string | null) {
   }
   Object.assign(state, { view: 'home', nav: false });
   recompute();
-  renderAll(hooks.is3D());
+  renderAll();
   fitRoute();
 }
 
@@ -368,7 +368,7 @@ function navIssue(kind: Issue, aloud: boolean) {
         : biKey('issueBlockOk', m);
   state.navNote = msg;
   focusStep();
-  renderChrome(hooks.is3D());
+  renderChrome();
   say(msg, aloud);
 }
 
@@ -415,7 +415,7 @@ async function navWhere(text: string): Promise<boolean> {
   const msg = bi((l) => t(l, 'navHereOk', T.spotLabel(g, id, l), T.fmtM(nr.walk)));
   state.navNote = msg;
   focusStep();
-  renderChrome(hooks.is3D());
+  renderChrome();
   say(msg, true);
   return true;
 }
@@ -654,7 +654,7 @@ function navStart(i = 0) {
   }
   Object.assign(state, { nav: true, stepIdx: i });
   startMotion();
-  renderChrome(hooks.is3D());
+  renderChrome();
   focusStep();
   if (isPhone()) scrollTo('#mapwrap');
 }
@@ -798,7 +798,7 @@ export function act(el: { dataset: DOMStringMap; classList?: DOMTokenList; setAt
       }
       if (state.photo.status !== 'reading') state.photo = { status: 'idle' };
       buildFloors($('#floors'));
-      renderAll(hooks.is3D());
+      renderAll();
       break;
     case 'navstart':
       navStart(0);
@@ -997,8 +997,9 @@ export function wireEvents() {
       renderMap();
       fitRoute();
     }
-    if (t.id === 'tg-crowd') {
-      state.avoidCrowd = t.checked;
+    if (t.id === 'tg-crowd' || t.id === 'tg-hour') {
+      if (t.id === 'tg-crowd') state.avoidCrowd = t.checked;
+      else state.hourPick = t.value === '' ? null : Number(t.value);
       state.routeIdx = null;
       recompute();
       renderBody();
@@ -1015,7 +1016,7 @@ export function wireEvents() {
       state.ai = { status: 'idle' };
       toast(tr(t.checked ? 'offlineOn' : 'offlineOff'));
       refreshLive();
-      renderAll(hooks.is3D());
+      renderAll();
     }
     if (t.id === 'photoIn') {
       const f = t.files?.[0];
