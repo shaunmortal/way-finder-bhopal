@@ -4,3 +4,5 @@ public/sites
 reference
 *.md
 public/tech.html
+tests/fixtures
+public/demo/qr.html
