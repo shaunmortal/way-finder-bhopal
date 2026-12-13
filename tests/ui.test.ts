@@ -232,7 +232,6 @@ describe('changing where you are', () => {
     renderAll();
     act({ dataset: { act: 'view', v: 'where' } });
     expect($('#askForm .ask-label').textContent).toBe('Search where you are');
-    expect($('#head .quick')).toBeNull();
     const q = $('#q') as HTMLInputElement;
     q.focus();
     q.value = 'registration';
@@ -244,6 +243,20 @@ describe('changing where you are', () => {
     expect(state.view).toBe('home');
     expect($('#askForm .ask-label').textContent).toBe('Where do you need to go?');
     expect(($('#q') as HTMLInputElement).value).toBe('');
+  });
+
+  it('suggests common spots (gates first) as chips, and a tap sets where you are', () => {
+    wire();
+    state.lang = 'en';
+    enterSite('hospital', 'GF-GATE3');
+    renderAll();
+    act({ dataset: { act: 'view', v: 'where' } });
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('#head .quick .chip')];
+    expect(chips.map((c) => c.dataset.id).slice(0, 2)).toEqual(['GF-GATE1', 'GF-GATE2']);
+    expect(chips.every((c) => c.dataset.act === 'start' && c.dataset.id !== 'GF-GATE3')).toBe(true);
+    chips.find((c) => c.dataset.id === 'GF-REG')!.click();
+    expect(state.start).toBe('GF-REG');
+    expect(state.view).toBe('home');
   });
 });
 

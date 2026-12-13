@@ -15,6 +15,15 @@ export function startMatches(q: string): Place[] {
   return localMatch(g, q, g.nodes[state.start].floor).filter((p) => g.startable.includes(p.id));
 }
 
+/** Quick chips: where people usually go, or on "Where am I" where they usually stand (gates first). */
+function quickIds(): string[] {
+  const g = G(),
+    S = g.site;
+  if (!picking()) return S.quick;
+  const spots = [...S.places.filter((p) => p.gate).map((p) => p.id), ...S.quick];
+  return [...new Set(spots)].filter((id) => id !== state.start && g.startable.includes(id)).slice(0, 6);
+}
+
 /** Who answers: the hosted site uses Google Gemini; the offline laptop mode runs a local model, so just "AI". */
 const aiName = () => (state.aiGemini ? 'Google Gemini' : 'AI');
 
@@ -35,22 +44,18 @@ export function renderHead() {
     <div class="sugg" id="sugg" role="listbox" hidden></div>${micOk() ? `<button type="button" class="btn-link onego" data-act="mic">${icon('mic', 16)}<span>${esc(tr('oneGo'))}</span></button>` : ''}
   </form>
   <div class="aimsg" id="aimsg" hidden></div>
-  ${
-    picking()
-      ? ''
-      : `<div class="quick" role="group" aria-label="${esc(tr('quickT'))}">${S.quick
-          .map((id) => {
-            if (id === 'WC')
-              return g.wc.length
-                ? `<button type="button" class="chip cat-service" data-act="dest" data-id="WC"><i class="sw" aria-hidden="true"></i>${esc(tr('toilets'))}</button>`
-                : '';
-            const p = g.places[id];
-            return p
-              ? `<button type="button" class="chip cat-${p.cat}" data-act="dest" data-id="${p.id}"><i class="sw" aria-hidden="true"></i>${esc(pShort(p))}</button>`
-              : '';
-          })
-          .join('')}</div>`
-  }`;
+  <div class="quick" role="group" aria-label="${esc(tr('quickT'))}">${quickIds()
+    .map((id) => {
+      if (id === 'WC')
+        return g.wc.length
+          ? `<button type="button" class="chip cat-service" data-act="dest" data-id="WC"><i class="sw" aria-hidden="true"></i>${esc(tr('toilets'))}</button>`
+          : '';
+      const p = g.places[id];
+      return p
+        ? `<button type="button" class="chip cat-${p.cat}" data-act="${picking() ? 'start' : 'dest'}" data-id="${p.id}"><i class="sw" aria-hidden="true"></i>${esc(pShort(p))}</button>`
+        : '';
+    })
+    .join('')}</div>`;
   renderTrip();
   renderAiMsg();
 }
