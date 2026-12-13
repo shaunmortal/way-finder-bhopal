@@ -1337,6 +1337,10 @@
   "food",
   "service"
  ],
+ "sayAll": {
+  "en": "I am at Entry 1, I need to go to the ACE Building",
+  "hi": "मैं प्रवेश 1 पर हूँ, मुझे ACE बिल्डिंग जाना है"
+ },
  "askPh": {
   "en": "Try: event kahan hai, parking, COSA",
   "hi": "जैसे: इवेंट कहाँ है, पार्किंग, COSA"

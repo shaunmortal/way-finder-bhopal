@@ -29,7 +29,7 @@ export function renderHead() {
   <form class="ask" id="askForm" autocomplete="off" role="search">
     <div class="ask-row"><label class="ask-label" for="q">${esc(tr(picking() ? 'whereAsk' : 'askLabel'))}</label><span class="mode-badge ${state.aiOn ? 'ai' : 'off'}" title="${esc(tr(state.aiOn ? 'modeAiT' : 'modeOffT'))}"><i aria-hidden="true"></i>${esc(tr(state.aiOn ? 'modeAi' : 'modeOff'))}</span></div>
     <div class="askbox">${icon('search')}<input id="q" type="search" placeholder="${esc(picking() ? tr('wherePh') : L(S.askPh))}" value="${esc(state.query)}" enterkeyhint="go" aria-controls="sugg" aria-autocomplete="list">${state.aiOn ? `<button class="askmic" id="slipBtn" type="button" data-act="slip" aria-label="${esc(tr('slipAria'))}" title="${esc(tr('slipAria'))}">${icon('slip')}</button>` : ''}${micOk() ? `<button class="askmic" id="micBtn" type="button" data-act="mic" aria-label="${esc(tr('micAria'))}" title="${esc(tr('micAria'))}">${icon('mic')}</button>` : ''}<button class="askgo" type="submit" aria-label="${esc(tr('go'))}">${icon('arrow')}</button></div>
-    <div class="sugg" id="sugg" role="listbox" hidden></div>${micOk() ? `<button type="button" class="btn-link onego" data-act="mic">${icon('mic', 16)}<span>${esc(tr('oneGo'))}</span></button>` : ''}
+    <div class="sugg" id="sugg" role="listbox" hidden></div>${micOk() ? `<button type="button" class="btn-link onego" data-act="mic">${icon('mic', 16)}<span>${esc(tr('oneGo', S.sayAll ? L(S.sayAll) : tr('oneGoEx')))}</span></button>` : ''}
   </form>
   <div class="aimsg" id="aimsg" hidden></div>
   ${
