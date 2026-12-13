@@ -17,6 +17,8 @@ export const hi: Dict = {
   youAreHere: 'आप यहाँ हैं',
   goingTo: 'जाना है',
   toPick: 'नीचे खोजें या कोई जगह चुनें',
+  whereAsk: 'आप कहाँ हैं, खोजें',
+  wherePh: 'कमरा नंबर या नाम',
   change: 'बदलें',
   askLabel: 'आपको कहाँ जाना है?',
   go: 'खोजें',

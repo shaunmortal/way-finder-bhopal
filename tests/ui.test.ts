@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { act } from '../src/actions';
+import { act, wireEvents } from '../src/actions';
 import { initViewport } from '../src/map2d/viewport';
 import { buildFloors } from '../src/map2d/draw';
 import { G, enterSite, graphs, recompute, state } from '../src/state';
@@ -212,5 +212,30 @@ describe('moving on without Next', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('changing where you are', () => {
+  it('Change turns the search box into "where are you": suggestions and Enter set the start', () => {
+    wireEvents();
+    state.lang = 'en';
+    enterSite('hospital', '301');
+    state.dest = null;
+    recompute();
+    renderAll();
+    act({ dataset: { act: 'view', v: 'where' } });
+    expect($('#askForm .ask-label').textContent).toBe('Search where you are');
+    expect($('#head .quick')).toBeNull();
+    const q = $('#q') as HTMLInputElement;
+    q.focus();
+    q.value = 'registration';
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    expect($('#sugg').innerHTML).toContain('data-act="start"');
+    expect($('#sugg').innerHTML).not.toContain('data-act="dest"');
+    $('#askForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(state.start).toBe('GF-REG');
+    expect(state.view).toBe('home');
+    expect($('#askForm .ask-label').textContent).toBe('Where do you need to go?');
+    expect(($('#q') as HTMLInputElement).value).toBe('');
   });
 });

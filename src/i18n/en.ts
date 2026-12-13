@@ -17,6 +17,8 @@ export const en: Dict = {
   youAreHere: 'You are here',
   goingTo: 'Going to',
   toPick: 'Search or tap a place below',
+  whereAsk: 'Search where you are',
+  wherePh: 'Room number or name',
   change: 'Change',
   askLabel: 'Where do you need to go?',
   go: 'Search',

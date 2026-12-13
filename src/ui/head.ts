@@ -6,6 +6,15 @@ import { icon } from './icons';
 import { L, floorName, pName, pShort, spotLabel, tr } from './bound';
 import { siteSwitch } from './shell';
 
+/** On "Where am I" the one search box finds where you are, not where to go. */
+const picking = () => state.view === 'where';
+
+/** Places that can be a start, best match first. */
+export function startMatches(q: string): Place[] {
+  const g = G();
+  return localMatch(g, q, g.nodes[state.start].floor).filter((p) => g.startable.includes(p.id));
+}
+
 const micOk = () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
 
 export const codeChip = (p: Place) => `<span class="code cat-${p.cat}">${esc(p.num ? p.id : p.code)}</span>`;
@@ -18,23 +27,27 @@ export function renderHead() {
     `${siteSwitch()}${S.parent ? `<button type="button" class="btn-link backsite" data-act="link" data-s="${S.parent.site}" data-n="${S.parent.node}">${icon('chevL', 16)}<span>${esc(L(S.parent.label))}</span></button>` : ''}${notice ? `<p class="notice">${icon('info', 16)}<span>${esc(L(notice))}</span></p>` : ''}
   <div class="trip" id="trip"></div>
   <form class="ask" id="askForm" autocomplete="off" role="search">
-    <div class="ask-row"><label class="ask-label" for="q">${esc(tr('askLabel'))}</label><span class="mode-badge ${state.aiOn ? 'ai' : 'off'}" title="${esc(tr(state.aiOn ? 'modeAiT' : 'modeOffT'))}"><i aria-hidden="true"></i>${esc(tr(state.aiOn ? 'modeAi' : 'modeOff'))}</span></div>
-    <div class="askbox">${icon('search')}<input id="q" type="search" placeholder="${esc(L(S.askPh))}" value="${esc(state.query)}" enterkeyhint="go" aria-controls="sugg" aria-autocomplete="list">${state.aiOn ? `<button class="askmic" id="slipBtn" type="button" data-act="slip" aria-label="${esc(tr('slipAria'))}" title="${esc(tr('slipAria'))}">${icon('slip')}</button>` : ''}${micOk() ? `<button class="askmic" id="micBtn" type="button" data-act="mic" aria-label="${esc(tr('micAria'))}" title="${esc(tr('micAria'))}">${icon('mic')}</button>` : ''}<button class="askgo" type="submit" aria-label="${esc(tr('go'))}">${icon('arrow')}</button></div>
+    <div class="ask-row"><label class="ask-label" for="q">${esc(tr(picking() ? 'whereAsk' : 'askLabel'))}</label><span class="mode-badge ${state.aiOn ? 'ai' : 'off'}" title="${esc(tr(state.aiOn ? 'modeAiT' : 'modeOffT'))}"><i aria-hidden="true"></i>${esc(tr(state.aiOn ? 'modeAi' : 'modeOff'))}</span></div>
+    <div class="askbox">${icon('search')}<input id="q" type="search" placeholder="${esc(picking() ? tr('wherePh') : L(S.askPh))}" value="${esc(state.query)}" enterkeyhint="go" aria-controls="sugg" aria-autocomplete="list">${state.aiOn ? `<button class="askmic" id="slipBtn" type="button" data-act="slip" aria-label="${esc(tr('slipAria'))}" title="${esc(tr('slipAria'))}">${icon('slip')}</button>` : ''}${micOk() ? `<button class="askmic" id="micBtn" type="button" data-act="mic" aria-label="${esc(tr('micAria'))}" title="${esc(tr('micAria'))}">${icon('mic')}</button>` : ''}<button class="askgo" type="submit" aria-label="${esc(tr('go'))}">${icon('arrow')}</button></div>
     <div class="sugg" id="sugg" role="listbox" hidden></div>${micOk() ? `<button type="button" class="btn-link onego" data-act="mic">${icon('mic', 16)}<span>${esc(tr('oneGo'))}</span></button>` : ''}
   </form>
   <div class="aimsg" id="aimsg" hidden></div>
-  <div class="quick" role="group" aria-label="${esc(tr('quickT'))}">${S.quick
-    .map((id) => {
-      if (id === 'WC')
-        return g.wc.length
-          ? `<button type="button" class="chip cat-service" data-act="dest" data-id="WC"><i class="sw" aria-hidden="true"></i>${esc(tr('toilets'))}</button>`
-          : '';
-      const p = g.places[id];
-      return p
-        ? `<button type="button" class="chip cat-${p.cat}" data-act="dest" data-id="${p.id}"><i class="sw" aria-hidden="true"></i>${esc(pShort(p))}</button>`
-        : '';
-    })
-    .join('')}</div>`;
+  ${
+    picking()
+      ? ''
+      : `<div class="quick" role="group" aria-label="${esc(tr('quickT'))}">${S.quick
+          .map((id) => {
+            if (id === 'WC')
+              return g.wc.length
+                ? `<button type="button" class="chip cat-service" data-act="dest" data-id="WC"><i class="sw" aria-hidden="true"></i>${esc(tr('toilets'))}</button>`
+                : '';
+            const p = g.places[id];
+            return p
+              ? `<button type="button" class="chip cat-${p.cat}" data-act="dest" data-id="${p.id}"><i class="sw" aria-hidden="true"></i>${esc(pShort(p))}</button>`
+              : '';
+          })
+          .join('')}</div>`
+  }`;
   renderTrip();
   renderAiMsg();
 }
@@ -53,8 +66,8 @@ export function renderTrip() {
     ? `<div class="startchip to"><span class="here-dot" aria-hidden="true"></span>
     <div class="sc-tx"><span class="eyebrow">${esc(tr('goingTo'))}</span><b>${esc(pName(p))}</b><span class="sub">${esc(floorName(p.floor))}</span></div>
     <button type="button" class="icon-btn" data-act="clear" aria-label="${esc(tr('clear'))}">${icon('x', 18)}</button></div>`
-    : `<label class="startchip to" for="q"><span class="here-dot" aria-hidden="true"></span>
-    <span class="sc-tx"><span class="eyebrow">${esc(tr('goingTo'))}</span><b class="ph">${esc(tr('toPick'))}</b></span></label>`;
+    : `<${picking() ? 'div' : 'label for="q"'} class="startchip to"><span class="here-dot" aria-hidden="true"></span>
+    <span class="sc-tx"><span class="eyebrow">${esc(tr('goingTo'))}</span><b class="ph">${esc(tr('toPick'))}</b></span></${picking() ? 'div' : 'label'}>`;
   const go = okRoute()
     ? `<button type="button" class="btn primary big" data-act="navstart">${icon('navi')}<span>${esc(tr('start'))}</span></button>`
     : '';
@@ -72,14 +85,15 @@ export function renderSugg() {
     box.innerHTML = '';
     return;
   }
-  const ms = localMatch(G(), q, G().nodes[state.start].floor).slice(0, 5);
+  const where = picking(),
+    ms = (where ? startMatches(q) : localMatch(G(), q, G().nodes[state.start].floor)).slice(0, 5);
   let h = ms
     .map(
       (p) =>
-        `<button type="button" class="sg" role="option" data-act="dest" data-id="${p.id}">${codeChip(p)}<span class="sg-n">${esc(pName(p))}</span><span class="sg-f">${esc(floorName(p.floor))}</span></button>`,
+        `<button type="button" class="sg" role="option" data-act="${where ? 'start' : 'dest'}" data-id="${p.id}">${codeChip(p)}<span class="sg-n">${esc(pName(p))}</span><span class="sg-f">${esc(floorName(p.floor))}</span></button>`,
     )
     .join('');
-  if (state.aiOn)
+  if (state.aiOn && !where)
     h += `<button type="button" class="sg sg-ai" data-act="ask">${icon('spark', 18)}<span>${esc(tr('askGemma', q.slice(0, 60)))}</span></button>`;
   if (!h) h = `<p class="sg-empty">${esc(tr('noMatch'))}</p>`;
   box.innerHTML = h;

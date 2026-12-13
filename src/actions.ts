@@ -11,7 +11,7 @@ import { renderMap, routeFloors } from './map2d/route2d';
 import { G, enterSite, graphById, graphs, okRoute, recompute, state } from './state';
 import { $, isPhone, toast } from './ui/dom';
 import { dirListHTML } from './ui/directory';
-import { closeSugg, renderAiMsg, renderHead, renderSugg } from './ui/head';
+import { closeSugg, renderAiMsg, renderHead, renderSugg, startMatches } from './ui/head';
 import { placeLabel, spotLabel, stepText, tr } from './ui/bound';
 import { renderAll, renderBody } from './ui/render';
 import { renderChrome } from './ui/shell';
@@ -142,7 +142,17 @@ export function goTo(id: string) {
 
 export function setStart(id: string) {
   if (!G().startable.includes(id)) return;
-  Object.assign(state, { start: id, floor: G().nodes[id].floor, view: 'home', nav: false, photo: { status: 'idle' }, routeIdx: null });
+  // what was typed on "Where am I" was a place to stand, not a place to go: don't leave it in the destination box
+  const query = state.view === 'where' ? '' : state.query;
+  Object.assign(state, {
+    start: id,
+    floor: G().nodes[id].floor,
+    view: 'home',
+    nav: false,
+    photo: { status: 'idle' },
+    routeIdx: null,
+    query,
+  });
   recompute();
   renderAll(hooks.is3D());
   fitRoute();
@@ -965,6 +975,10 @@ export function wireEvents() {
     if (!q) return;
     state.query = inp.value;
     closeSugg();
+    if (state.view === 'where') {
+      const spot = startMatches(q)[0];
+      return spot ? setStart(spot.id) : toast(tr('noMatch'));
+    }
     askGemma(q);
   });
   document.addEventListener('change', (e) => {
