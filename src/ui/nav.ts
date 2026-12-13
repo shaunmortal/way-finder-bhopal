@@ -35,8 +35,8 @@ export function renderNav() {
   let rem = 0;
   for (let k = i; k < n; k++) rem += stepSecs(r.steps[k]);
   const need = stepMetres(st),
-    walking = !false && state.sensor === 'yes' && need != null && !last;
-  const status = false
+    walking = !state.demo && state.sensor === 'yes' && need != null && !last;
+  const status = state.demo
     ? ''
     : walking
       ? `${esc(tr('walkOn'))} · <b id="nvWalked">${esc(tr('walkM', Math.floor(state.walked), Math.round(need!)))}</b>`
@@ -53,8 +53,8 @@ export function renderNav() {
       .map((_, k) =>
         k !== i + 1
           ? `<span class="${k <= i ? 'on' : ''}"></span>`
-          : 0
-            ? `<span class="fill" style="animation-duration:${0}s;animation-delay:-${(Date.now() - 0) / 1000}s"></span>`
+          : state.autoDur
+            ? `<span class="fill" style="animation-duration:${state.autoDur}s;animation-delay:-${(Date.now() - state.autoAt) / 1000}s"></span>`
             : walking
               ? `<span class="walk" style="--p:${Math.min(100, (state.walked / need!) * 100)}%"></span>`
               : '<span></span>',
@@ -74,6 +74,7 @@ export function renderNav() {
     </div>
     <div class="nv-auto">
       ${status ? `<p class="nv-walk">${icon('walk', 18)}<span>${status}</span></p>` : ''}
+      <button type="button" class="btn" data-act="demo" aria-pressed="${state.demo}">${icon(state.demo ? 'pause' : 'play', 18)}<span>${esc(tr(state.demo ? 'demoOn' : 'demoOff'))}</span></button>
       <small>${esc(tr('autoNote'))}</small>
     </div>
     ${issueBox(r.steps.slice(i))}

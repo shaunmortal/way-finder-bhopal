@@ -202,7 +202,7 @@ describe('moving on without Next', () => {
       start();
       act({ dataset: { act: 'demo' } });
       expect(state.stepIdx).toBe(0);
-      vi.advanceTimersByTime(0 * 1000 + 10);
+      vi.advanceTimersByTime(state.autoDur * 1000 + 10);
       expect(state.stepIdx).toBe(1);
       expect($('.nv-prog .fill')).toBeTruthy();
       act({ dataset: { act: 'demo' } });

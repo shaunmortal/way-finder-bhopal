@@ -22,6 +22,11 @@ export interface AppState {
   sensor: 'unknown' | 'yes' | 'no' | 'blocked';
   /** Metres walked (counted footsteps) in the current step. */
   walked: number;
+  /** Demo walk for a stage: steps move on by a timer, nobody needs to walk. */
+  demo: boolean;
+  /** When the demo timer for the current step started and how long it runs (s), for the progress bar. */
+  autoAt: number;
+  autoDur: number;
   route: Route | null;
   query: string;
   cat: string;
@@ -60,6 +65,9 @@ export const state: AppState = {
   voice: true, // speaker on from the start: steps are read aloud unless the visitor turns it off
   sensor: 'unknown',
   walked: 0,
+  demo: false,
+  autoAt: 0,
+  autoDur: 0,
   route: null,
   query: '',
   cat: 'all',

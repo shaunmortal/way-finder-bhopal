@@ -3,6 +3,7 @@ import { AiFail, ask, locate, readSlip, sendFeedback } from './ai/client';
 import { endTrip, fetchLive, startTrip } from './ai/live';
 import { parseTrip } from './ai/localMatch';
 import { nearestOf } from './engine/route';
+import { stepSecs } from './engine/steps';
 import { STEP_M, headingGate, nearEnd, stepDeg, stepDetector, stepMetres } from './engine/pedometer';
 import { fitFloor, fitRoute, fitStep, zoomCenter, hooks } from './map2d/viewport';
 import { buildFloors } from './map2d/draw';
@@ -415,6 +416,32 @@ function say(msg: Bilingual, aloud: boolean) {
   if (aloud) speak(msg);
 }
 
+/** Demo walk (stage, nobody walks): each step moves on after a quarter of its walking time, at least 5 s. */
+let autoTimer = 0;
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  const r = okRoute();
+  state.autoDur = 0;
+  if (!state.nav || !state.demo || !r || state.stepIdx >= r.steps.length - 1) return;
+  const i = state.stepIdx;
+  state.autoAt = Date.now();
+  state.autoDur = Math.max(5, stepSecs(r.steps[i]) / 4);
+  const need = stepMetres(r.steps[i]) ?? 0;
+  const tick = () => {
+    if (!state.nav || !state.demo || state.stepIdx !== i) return;
+    const k = (Date.now() - state.autoAt) / 1000 / state.autoDur;
+    if (k >= 1) {
+      state.stepIdx++;
+      focusStep();
+      return;
+    }
+    state.walked = need * k; // the dot walks the step in step with the timer
+    moveHere();
+    autoTimer = window.setTimeout(tick, 250);
+  };
+  autoTimer = window.setTimeout(tick, 250);
+}
+
 /** Real walk: footsteps from the phone's motion sensor move the steps on; standing still moves nothing. */
 const detect = stepDetector();
 let motionOn = false;
@@ -431,7 +458,7 @@ function onMotion(e: DeviceMotionEvent) {
     spin = rr ? Math.hypot(rr.alpha ?? 0, rr.beta ?? 0, rr.gamma ?? 0) : 0;
   if (motionLog) logMotion(e.timeStamp, Math.hypot(a.x, a.y, a.z), spin);
   const n = detect(Math.hypot(a.x, a.y, a.z), e.timeStamp, spin);
-  if (!n || !state.nav || false) return;
+  if (!n || !state.nav || state.demo) return;
   const r = okRoute();
   if (!r || state.stepIdx >= r.steps.length - 1) return;
   let st = r.steps[state.stepIdx];
@@ -588,6 +615,7 @@ function focusStep(quiet = false) {
     st = r.steps[state.stepIdx];
   state.floor = st.floor;
   state.walked = 0;
+  scheduleAuto();
   renderBody();
   renderMap();
   fitStep(st);
@@ -621,6 +649,7 @@ function navStart(i = 0) {
   if (isPhone()) scrollTo('#mapwrap');
 }
 function navEnd(arrived: boolean) {
+  clearTimeout(autoTimer);
   endTrip();
   state.navNote = null;
   state.nav = false;
@@ -785,6 +814,10 @@ export function act(el: { dataset: DOMStringMap; classList?: DOMTokenList; setAt
       } else navEnd(true);
       break;
     }
+    case 'demo':
+      state.demo = !state.demo;
+      if (state.nav) focusStep();
+      break;
     case 'prev':
       if (state.stepIdx > 0) {
         state.stepIdx--;
