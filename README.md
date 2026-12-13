@@ -107,13 +107,13 @@ sequenceDiagram
 
 Every answer is **structured JSON validated with Zod**, and every id Gemma names is checked against the building graph before use — the model can only point at rooms that exist. If the answer does not fit the schema, the app falls back to offline search instead of guessing.
 
-What the API returns:
+What the API returns (the `/api/ask` answer is a real one from the [live site](https://way-finder-bhopal.vercel.app/app/)):
 
 ```jsonc
 // POST /api/ask  {"query":"blood bank kahan hai","startId":"GF-REG","lang":"hi"}
 { "destination_id": "101", "start_id": "GF-REG",
-  "reply_en": "The Blood Bank is on the First Floor. The route is on your screen.",
-  "reply_hi": "ब्लड बैंक पहली मंज़िल पर है। रास्ता स्क्रीन पर है।" }
+  "reply_en": "Blood Bank is on the First Floor. The route is on your screen.",
+  "reply_hi": "ब्लड बैंक (रक्त कोष) पहली मंज़िल पर है। रास्ता स्क्रीन पर है।" }
 
 // POST /api/slip  {"image":"data:image/jpeg;base64,..."}
 { "destination_id": "GF-REG", "text_read": "Registration Desk",
@@ -135,7 +135,7 @@ What the API returns:
 |---|---|---|
 | Model | `gemma-4-26b-a4b-it` on the Gemini API | `gemma4:e2b-it-qat` through Ollama (fits in 8 GB RAM) |
 | Switch | set `GEMINI_API_KEY` | leave it unset; optionally `OLLAMA_URL`, `GEMMA_MODEL` |
-| Used for | a hosted deploy (Vercel) | the demo laptop, with no internet at all |
+| Used for | the [live site](https://way-finder-bhopal.vercel.app) on Vercel | the demo laptop, with no internet at all |
 
 Same request both ways: one user message, an optional image, a JSON schema for the answer, `temperature 0`, thinking off on Ollama. A one-off `500` is retried once; a `429` switches the page to offline search at once.
 
