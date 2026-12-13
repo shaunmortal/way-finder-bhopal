@@ -3,7 +3,7 @@ import { $ } from './dom';
 import { renderDir } from './directory';
 import { renderFeedback } from './feedback';
 import { renderFloors } from './floors';
-import { renderHead } from './head';
+import { renderHead, renderTrip } from './head';
 import { renderHelp } from './help';
 import { renderHome } from './home';
 import { renderNav } from './nav';
@@ -14,6 +14,7 @@ import { hooks } from '../map2d/viewport';
 import { sceneFor } from './scene';
 
 export function renderBody() {
+  renderTrip();
   const el = $('#body');
   if (state.nav && okRoute()) {
     el.innerHTML = renderNav();

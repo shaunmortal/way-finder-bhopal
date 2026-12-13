@@ -57,7 +57,7 @@ export const state: AppState = {
   liftDown: false,
   nav: false,
   stepIdx: 0,
-  voice: false,
+  voice: true, // speaker on from the start: steps are read aloud unless the visitor turns it off
   sensor: 'unknown',
   walked: 0,
   route: null,

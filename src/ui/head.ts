@@ -1,6 +1,6 @@
 import type { Place } from '../data/types';
 import { localMatch } from '../ai/localMatch';
-import { G, state } from '../state';
+import { G, okRoute, state } from '../state';
 import { $, esc } from './dom';
 import { icon } from './icons';
 import { L, floorName, pName, pShort, spotLabel, tr } from './bound';
@@ -12,16 +12,11 @@ export const codeChip = (p: Place) => `<span class="code cat-${p.cat}">${esc(p.n
 
 export function renderHead() {
   const g = G(),
-    S = g.site,
-    sn = g.nodes[state.start];
+    S = g.site;
   const notice = S.notice as { en?: string; hi?: string } | undefined;
   $('#head').innerHTML =
     `${siteSwitch()}${S.parent ? `<button type="button" class="btn-link backsite" data-act="link" data-s="${S.parent.site}" data-n="${S.parent.node}">${icon('chevL', 16)}<span>${esc(L(S.parent.label))}</span></button>` : ''}${notice ? `<p class="notice">${icon('info', 16)}<span>${esc(L(notice))}</span></p>` : ''}
-  <div class="startchip">
-    <span class="here-dot" aria-hidden="true"></span>
-    <div class="sc-tx"><span class="eyebrow">${esc(tr('youAreHere'))}</span><b>${esc(spotLabel(state.start))}</b><span class="sub">${esc(floorName(sn.floor))}</span></div>
-    <button type="button" class="btn-link" data-act="view" data-v="where">${esc(tr('change'))}</button>
-  </div>
+  <div class="trip" id="trip"></div>
   <form class="ask" id="askForm" autocomplete="off" role="search">
     <div class="ask-row"><label class="ask-label" for="q">${esc(tr('askLabel'))}</label><span class="mode-badge ${state.aiOn ? 'ai' : 'off'}" title="${esc(tr(state.aiOn ? 'modeAiT' : 'modeOffT'))}"><i aria-hidden="true"></i>${esc(tr(state.aiOn ? 'modeAi' : 'modeOff'))}</span></div>
     <div class="askbox">${icon('search')}<input id="q" type="search" placeholder="${esc(L(S.askPh))}" value="${esc(state.query)}" enterkeyhint="go" aria-controls="sugg" aria-autocomplete="list">${state.aiOn ? `<button class="askmic" id="slipBtn" type="button" data-act="slip" aria-label="${esc(tr('slipAria'))}" title="${esc(tr('slipAria'))}">${icon('slip')}</button>` : ''}${micOk() ? `<button class="askmic" id="micBtn" type="button" data-act="mic" aria-label="${esc(tr('micAria'))}" title="${esc(tr('micAria'))}">${icon('mic')}</button>` : ''}<button class="askgo" type="submit" aria-label="${esc(tr('go'))}">${icon('arrow')}</button></div>
@@ -40,7 +35,30 @@ export function renderHead() {
         : '';
     })
     .join('')}</div>`;
+  renderTrip();
   renderAiMsg();
+}
+
+/** Ride-app style: where you are and where you're going together, Start navigation under both.
+ *  renderBody calls it too, because route toggles (step-free, lift down, crowds) re-render only the body. */
+export function renderTrip() {
+  const el = $('#trip');
+  if (!el) return;
+  const g = G(),
+    p = state.dest ? g.places[state.dest] : undefined;
+  const from = `<div class="startchip from"><span class="here-dot" aria-hidden="true"></span>
+    <div class="sc-tx"><span class="eyebrow">${esc(tr('youAreHere'))}</span><b>${esc(spotLabel(state.start))}</b><span class="sub">${esc(floorName(g.nodes[state.start].floor))}</span></div>
+    <button type="button" class="btn-link" data-act="view" data-v="where">${esc(tr('change'))}</button></div>`;
+  const to = p
+    ? `<div class="startchip to"><span class="here-dot" aria-hidden="true"></span>
+    <div class="sc-tx"><span class="eyebrow">${esc(tr('goingTo'))}</span><b>${esc(pName(p))}</b><span class="sub">${esc(floorName(p.floor))}</span></div>
+    <button type="button" class="icon-btn" data-act="clear" aria-label="${esc(tr('clear'))}">${icon('x', 18)}</button></div>`
+    : `<label class="startchip to" for="q"><span class="here-dot" aria-hidden="true"></span>
+    <span class="sc-tx"><span class="eyebrow">${esc(tr('goingTo'))}</span><b class="ph">${esc(tr('toPick'))}</b></span></label>`;
+  const go = okRoute()
+    ? `<button type="button" class="btn primary big" data-act="navstart">${icon('navi')}<span>${esc(tr('start'))}</span></button>`
+    : '';
+  el.innerHTML = from + to + go;
 }
 
 export function renderSugg() {

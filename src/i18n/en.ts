@@ -15,6 +15,8 @@ export const en: Dict = {
   langAria: 'हिंदी में देखें',
   siteAria: 'Choose a building',
   youAreHere: 'You are here',
+  goingTo: 'Going to',
+  toPick: 'Search or tap a place below',
   change: 'Change',
   askLabel: 'Where do you need to go?',
   go: 'Search',

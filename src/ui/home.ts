@@ -86,8 +86,7 @@ export function renderHome() {
   if (r?.status === 'same') h += `<p class="oknote">${esc(tr('same'))}</p>`;
   else if (!r || r.status === 'none') h += `<p class="warnbox">${esc(tr('noRoute'))}</p>`;
   else
-    h += `<button type="button" class="btn primary big" data-act="navstart">${icon('navi')}<span>${esc(tr('start'))}</span></button>
-    <div class="dest-meta"><span>${icon('clock', 18)}${esc(tr('min', r.mins))}</span><span class="sep" aria-hidden="true"></span><span>${icon('walk', 18)}${esc(tr('m', fmtM(r.walk)))}</span></div>
+    h += `<div class="dest-meta"><span>${icon('clock', 18)}${esc(tr('min', r.mins))}</span><span class="sep" aria-hidden="true"></span><span>${icon('walk', 18)}${esc(tr('m', fmtM(r.walk)))}</span></div>
     <p class="sf${r.stepFree ? '' : ' warn'}">${icon('wheel', 18)}${esc(r.stepFree ? tr('sfYes') : tr('sfNo'))}</p>
     <a class="btn linkbtn" target="_blank" rel="noopener" href="${esc(shareLink(p))}">${icon('share', 18)}<span>${esc(tr('share'))}</span></a>`;
   if (S.cores.length)

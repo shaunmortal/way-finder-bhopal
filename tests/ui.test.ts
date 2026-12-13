@@ -6,7 +6,8 @@ import { act } from '../src/actions';
 import { initViewport } from '../src/map2d/viewport';
 import { buildFloors } from '../src/map2d/draw';
 import { G, enterSite, graphs, recompute, state } from '../src/state';
-import { renderAll } from '../src/ui/render';
+import { renderAll, renderBody } from '../src/ui/render';
+import { pName, spotLabel } from '../src/ui/bound';
 import { loadGraph } from './helpers';
 
 beforeAll(() => {
@@ -34,7 +35,7 @@ describe.each(['hospital'])('%s renders', (id) => {
       recompute();
       renderAll();
       expect($('#floors').querySelectorAll('.room').length).toBeGreaterThan(0);
-      expect($('#body').innerHTML).toContain('data-act="navstart"');
+      expect($('#trip').innerHTML).toContain('data-act="navstart"');
       act({ dataset: { act: 'navstart' } });
       const steps = state.route && state.route.status === 'ok' ? state.route.steps.length : 0;
       for (let i = 0; i < steps; i++) act({ dataset: { act: 'next' } });
@@ -47,6 +48,38 @@ describe.each(['hospital'])('%s renders', (id) => {
       }
       expect(document.body.innerHTML).not.toMatch(/undefined|\[object/);
     }
+  });
+});
+
+describe('trip card', () => {
+  it('starts with the speaker on', () => {
+    expect(state.voice).toBe(true);
+  });
+
+  it('shows where you are and where you are going together, Start navigation under both', () => {
+    state.lang = 'en';
+    enterSite('hospital', '301');
+    state.dest = 'G-07';
+    recompute();
+    renderAll();
+    const trip = $('#head #trip');
+    expect(trip.querySelector('.from')!.textContent).toContain(spotLabel('301'));
+    expect(trip.querySelector('.to')!.textContent).toContain(pName(G().places['G-07']));
+    expect(trip.lastElementChild!.getAttribute('data-act')).toBe('navstart');
+    expect($('#body').innerHTML).not.toContain('data-act="navstart"'); // one Start button, not two
+  });
+
+  it('drops Start navigation when a toggle leaves no route (body-only re-render)', () => {
+    state.lang = 'en';
+    enterSite('hospital', '301');
+    state.dest = 'G-07';
+    recompute();
+    renderAll();
+    state.dest = null;
+    recompute();
+    renderBody();
+    expect($('#trip .to').textContent).toContain('Search or tap a place below');
+    expect($('#trip').innerHTML).not.toContain('data-act="navstart"');
   });
 });
 

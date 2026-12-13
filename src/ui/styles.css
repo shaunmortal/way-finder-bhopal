@@ -466,6 +466,44 @@ h3 {
   font-size: 13px;
   color: var(--ink-2);
 }
+/* Trip card, like a ride app: you are here → going to, Start navigation under both */
+.trip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: 14px;
+}
+.trip .startchip {
+  position: relative;
+  background: none;
+}
+.trip .to .here-dot {
+  border-radius: 4px;
+  background: var(--danger);
+  box-shadow: 0 0 0 5px var(--danger-soft);
+}
+.trip .to::before {
+  /* dotted line joining the two dots */
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: calc(-50% + 12px);
+  bottom: calc(50% + 12px);
+  border-left: 2px dotted var(--ink-2);
+  opacity: 0.6;
+}
+.trip label.to {
+  cursor: pointer;
+}
+.trip .ph {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.trip .btn.big {
+  margin: 6px 4px 2px;
+}
 .eyebrow {
   font-size: 11.5px;
   font-weight: 600;
